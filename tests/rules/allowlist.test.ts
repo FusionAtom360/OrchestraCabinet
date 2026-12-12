@@ -6,6 +6,8 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
+import { writeWithHistoryTo } from '../../src/data/history';
+import type { Firestore } from 'firebase/firestore';
 import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
@@ -45,7 +47,8 @@ afterAll(async () => {
   await env.cleanup();
 });
 
-const as = (email: string) => env.authenticatedContext(`uid-${email}`, { email }).firestore();
+const as = (email: string) =>
+  env.authenticatedContext(`uid-${email}`, { email }).firestore() as unknown as Firestore;
 
 describe('a signed-in user who is not on the allowlist', () => {
   it('is denied every read and write', async () => {
@@ -81,10 +84,19 @@ describe('an allowlisted editor', () => {
     const db = as('editor@example.com');
     for (const name of COLLECTIONS) {
       await assertSucceeds(getDoc(doc(db, `${name}/seed`)));
-      await assertSucceeds(setDoc(doc(db, `${name}/by-editor`), { name: 'Edited' }));
+      // Writes must carry their history entry; tests/rules/history.test.ts covers that path.
+      if (name !== 'history') {
+        await assertSucceeds(
+          writeWithHistoryTo(db, 'editor@example.com', name, 'by-editor', { name: 'Edited' }),
+        );
+      }
     }
     await assertSucceeds(getDoc(doc(db, 'pieces/seed/parts/p1')));
-    await assertSucceeds(setDoc(doc(db, 'concerts/seed/chairs/c2'), { label: 'Horn 2' }));
+    await assertSucceeds(
+      writeWithHistoryTo(db, 'editor@example.com', 'concerts/seed/chairs', 'c2', {
+        label: 'Horn 2',
+      }),
+    );
   });
 
   it('matches the allowlist case-insensitively on the token email', async () => {

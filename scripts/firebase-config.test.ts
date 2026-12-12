@@ -26,7 +26,8 @@ describe('firebase config', () => {
     expect(rules).not.toMatch(/if true/);
     const allows = rules.split('\n').filter((line) => line.trim().startsWith('allow '));
     expect(allows.length).toBeGreaterThan(0);
-    for (const line of allows) expect(line).toMatch(/isAllowed\(\)|isAdmin\(\)/);
+    for (const line of allows)
+      expect(line).toMatch(/isAllowed\(\)|isAdmin\(\)|loggedWrite\(|loggedDelete\(/);
   });
 
   it('runs the Auth and Firestore emulators for the rules and end-to-end tests', () => {

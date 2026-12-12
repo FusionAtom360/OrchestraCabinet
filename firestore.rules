@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Only signed-in users whose email is on the allowlist (users/{email}) get in.
 // Admins manage the allowlist. Published sign-up sheets are opened to the public
-// by the sign-up task, not here. History rules arrive with T-103.
+// by the sign-up task, not here. Source-of-truth writes need their history entry (T-103).
 service cloud.firestore {
   match /databases/{database}/documents {
     function userPath(email) {
@@ -38,9 +38,100 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Rules from all matching blocks are OR-ed, so users is excluded here by name.
-    match /{collection}/{document=**} {
-      allow read, write: if collection != 'users' && isAllowed();
+    function historyPath(id) {
+      return /databases/$(database)/documents/history/$(id);
+    }
+
+    // The editor fields name the caller and the server time, and the history entry written in
+    // the same commit names this record, this caller, the stored version and the one it replaced.
+    function loggedWrite(col, id) {
+      let data = request.resource.data;
+      return isAllowed()
+        && data.updatedBy == callerEmail()
+        && data.updatedAt == request.time
+        && data.lastHistoryId is string
+        && existsAfter(historyPath(data.lastHistoryId))
+        && getAfter(historyPath(data.lastHistoryId)).data.collection == col
+        && getAfter(historyPath(data.lastHistoryId)).data.recordId == id
+        && getAfter(historyPath(data.lastHistoryId)).data.editorEmail == callerEmail()
+        && getAfter(historyPath(data.lastHistoryId)).data.at == request.time
+        && getAfter(historyPath(data.lastHistoryId)).data.next == data
+        && getAfter(historyPath(data.lastHistoryId)).data.previous
+          == (resource == null ? null : resource.data);
+    }
+
+    // A delete has no new record to point at, so its entry is named after the old last history id.
+    function loggedDelete(col, id) {
+      let hid = resource.data.get('lastHistoryId', 'legacy') + '_del';
+      return isAllowed()
+        && existsAfter(historyPath(hid))
+        && getAfter(historyPath(hid)).data.collection == col
+        && getAfter(historyPath(hid)).data.recordId == id
+        && getAfter(historyPath(hid)).data.editorEmail == callerEmail()
+        && getAfter(historyPath(hid)).data.at == request.time
+        && getAfter(historyPath(hid)).data.next == null
+        && getAfter(historyPath(hid)).data.previous == resource.data;
+    }
+
+    // History can be created and read, never changed or deleted.
+    match /history/{id} {
+      allow read: if isAllowed();
+      allow create: if isAllowed()
+        && request.resource.data.keys().hasOnly(
+          ['collection', 'recordId', 'editorEmail', 'at', 'previous', 'next'])
+        && request.resource.data.editorEmail == callerEmail()
+        && request.resource.data.at == request.time;
+    }
+
+    match /people/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('people', id);
+      allow delete: if loggedDelete('people', id);
+    }
+    match /pieces/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('pieces', id);
+      allow delete: if loggedDelete('pieces', id);
+    }
+    match /pieces/{pid}/parts/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('pieces/' + pid + '/parts', id);
+      allow delete: if loggedDelete('pieces/' + pid + '/parts', id);
+    }
+    match /concerts/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('concerts', id);
+      allow delete: if loggedDelete('concerts', id);
+    }
+    match /concerts/{cid}/chairs/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('concerts/' + cid + '/chairs', id);
+      allow delete: if loggedDelete('concerts/' + cid + '/chairs', id);
+    }
+    match /concerts/{cid}/assignments/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('concerts/' + cid + '/assignments', id);
+      allow delete: if loggedDelete('concerts/' + cid + '/assignments', id);
+    }
+    match /events/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('events', id);
+      allow delete: if loggedDelete('events', id);
+    }
+    match /signupSheets/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('signupSheets', id);
+      allow delete: if loggedDelete('signupSheets', id);
+    }
+    match /stagePlans/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('stagePlans', id);
+      allow delete: if loggedDelete('stagePlans', id);
+    }
+    match /templates/{id} {
+      allow read: if isAllowed();
+      allow create, update: if loggedWrite('templates', id);
+      allow delete: if loggedDelete('templates', id);
     }
   }
 }
