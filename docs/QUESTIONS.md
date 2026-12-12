@@ -152,3 +152,22 @@ Recommendation: option 2, because it keeps revert exact and keeps the spec's 1 M
 Needed from you: which option, and the file size limit if not 700 KB. Nothing for T-152 has been written or committed.
 
 **Answered 2026-12-12:** option 2 (a file document per version), limit 700 KB of file bytes, recorded as D-008 in docs/DECISIONS.md.
+
+## Q-009 (T-153): The "tests bite" check cannot pass as written, because `isAllowed()` in `loggedWrite` and `loggedDelete` is redundant
+
+The task asks for rules tests, built with `writeWithHistoryTo`, that fail once `isAllowed()` is removed from `loggedWrite` and `loggedDelete` in a scratch copy of the rules. I wrote them (`tests/rules/strangers.test.ts`, run against any rules file with `RULES_FILE`). They pass on the real rules. They also pass, 11 of 11, on a scratch copy without `isAllowed()` in `loggedWrite` and on one without it in `loggedDelete`. A stranger's or signed-out visitor's logged write is stopped by two other checks that the scratch copies leave in place:
+
+1. `writeWithHistoryTo` reads the record inside a transaction, and `read` requires `isAllowed()`, so the call fails before any write is sent.
+2. Even a hand-built batch carries a history entry, and `history` `create` requires `isAllowed()`. `loggedWrite` and `loggedDelete` need that entry to exist after the commit and to carry `at == request.time`, so a stranger cannot supply it any other way.
+
+So the `isAllowed()` in `loggedWrite` and `loggedDelete` is defense in depth. No test through `writeWithHistoryTo` can fail without it. Nothing is wrong in the rules today; the done-when line is what cannot be met.
+
+Options:
+
+1. **Accept the tests as the proof and drop the scratch check.** Cost: the tests prove strangers are denied a logged create, update and delete, but not which of the three checks held. Nothing is wrong in the rules.
+2. **Prove the bite on the history rule too.** In the scratch copy, remove `isAllowed()` from `loggedWrite`, `loggedDelete` and the `history` create rule together, and add a second stranger test that sends a hand-built `writeBatch` (record plus entry, no read), which then must fail only with all three checks present. Cost: the stranger test no longer uses `writeWithHistoryTo` for that case, and the proof shows the three checks together, not each alone.
+3. **Remove the redundant `isAllowed()` calls from the rules.** Cost: loses defense in depth, and the task says to change no product code.
+
+Recommendation: option 2, because it keeps the redundancy and still shows the tests catch a regression in the layered check. Option 1 is acceptable if you would rather not add the batch test.
+
+Needed from you: which option. Nothing for T-153 has been committed; the new tests are in the working tree (`tests/rules/strangers.test.ts`, `src/data/history.test.ts`).
