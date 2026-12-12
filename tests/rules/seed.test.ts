@@ -69,8 +69,17 @@ describe('seed', () => {
         // One history entry per written record: nothing was written without a history entry.
         const history = await count(collection(db, 'history'));
         expect(history).toBe(first.written);
-        const person = (await getDocs(collection(db, 'people'))).docs[0]?.data();
-        expect(person?.lastHistoryId).toBeTruthy();
+        // Every seeded record names its history entry, and that entry exists.
+        for (const group of ['people', 'pieces', 'concerts', 'events', 'templates']) {
+          for (const d of (await getDocs(collection(db, group))).docs) {
+            expect(d.data().lastHistoryId, `${group}/${d.id}`).toBeTruthy();
+          }
+        }
+        for (const group of ['chairs', 'assignments', 'parts']) {
+          for (const d of (await getDocs(collectionGroup(db, group))).docs) {
+            expect(d.data().lastHistoryId, `${group}/${d.id}`).toBeTruthy();
+          }
+        }
       });
 
       const again = await seed();

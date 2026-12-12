@@ -82,6 +82,29 @@ service cloud.firestore {
         && getAfter(historyPath(hid)).data.previous == resource.data;
     }
 
+    function recordPath(col, id) {
+      return path('/databases/' + database + '/documents/' + col + '/' + id);
+    }
+
+    // An entry exists only in the same commit as the record change it describes, so it cannot be
+    // forged or padded. After the commit the record names this entry in lastHistoryId and holds
+    // exactly `next`, or the record is gone and this is its delete entry (the old
+    // lastHistoryId plus "_del"). That is also why a delete entry cannot be created in advance.
+    function describesRecordChange(id) {
+      let data = request.resource.data;
+      let rp = recordPath(data.collection, data.recordId);
+      return data.collection is string
+        && data.recordId is string
+        && (existsAfter(rp)
+          ? (getAfter(rp).data.lastHistoryId == id
+            && data.next == getAfter(rp).data
+            && data.previous == (exists(rp) ? get(rp).data : null))
+          : (exists(rp)
+            && id == get(rp).data.get('lastHistoryId', 'legacy') + '_del'
+            && data.next == null
+            && data.previous == get(rp).data));
+    }
+
     // History can be created and read, never changed or deleted.
     match /history/{id} {
       allow read: if isAllowed();
@@ -89,7 +112,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
           ['collection', 'recordId', 'editorEmail', 'at', 'previous', 'next'])
         && request.resource.data.editorEmail == callerEmail()
-        && request.resource.data.at == request.time;
+        && request.resource.data.at == request.time
+        && describesRecordChange(id);
     }
 
     match /people/{id} {
