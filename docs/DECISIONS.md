@@ -75,3 +75,26 @@ Fixes review finding M-3. The task text asked for this note; it is not a spec de
 - Also checked in the rules because they are cheap: required text is not empty; counts such as `copies`, `version` and `number` are at least 1; years are 0 to 3000; a part link starts with `https://`; a sign-up sheet closes after it opens; a template has a file or a layout, and a file comes with its size and a 64-character hex hash.
 - Client-side only, because the rules language cannot loop over a list or run the zod checks: the contents of lists (rehearsal dates, deadlines, program order, slots, positions, available parts), whitespace trimming of text, the email format of a person, full URL validity of a part link, that ids named in a record exist, and that `intermissionAfter` is within the program. Text length is also unchecked here; Firestore's 1 MiB document limit is the only cap.
 - Consequence for later tasks: a screen must write a record that passes its schema (with defaults applied), or the save is refused by the rules.
+
+
+## D-010 The last-admin race is accepted (T-156)
+
+Fixes review finding M-4. Approved by the owner on 2026-12-12.
+
+- The rules stop an admin from removing or demoting themselves, but two admins removing each other at the same moment can leave no admin. Firestore rules cannot count documents, and the client cannot make the check atomic without a transaction the rules could verify, so the race is accepted.
+- Recovery: run `pnpm bootstrap-admin` to make an admin again.
+- For the future docs/HANDOFF.md: "If no one can reach Users and roles, run `pnpm bootstrap-admin` to restore an admin."
+
+## D-011 The `viewer` role is dropped (T-156)
+
+Fixes review finding M-5. Approved by the owner on 2026-12-12. Deviates from the spec's Core records table, which is not edited.
+
+- The spec's Core records table lists `users` role as "admin, editor, viewer". Its Users and roles table has only Admin, Editor and "No sign-in". The schema (`src/core/schemas.ts`), the rules and the UI allow only `admin` and `editor`, and that stays.
+- Where the two spec tables disagree, the Users and roles table wins. No viewer role is built for v1.
+
+## D-012 No custom security headers on Hosting for v1 (T-156)
+
+Review note on `firebase.json`. Approved by the owner on 2026-12-12.
+
+- No CSP, frame options or other custom headers are set. Security is deliberately light for v1, the app holds no payment or public-user data, and every write is gated by sign-in and the rules.
+- Hosting's default headers apply. If this changes, add a task to set headers in `firebase.json` and test the app under them.
