@@ -40,6 +40,8 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
     expect(check).toContain('node-version-file: .nvmrc');
     expect(check).toContain('pnpm/action-setup@');
     expect(check).toContain('actions/setup-java@');
+    // firebase-tools 15.39 refuses to start the emulator on Java older than 21 and asks for 25.
+    expect(check).toMatch(/java-version: '25'/);
     expect(check).toMatch(/pnpm install --frozen-lockfile/);
   });
 
