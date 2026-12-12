@@ -15,3 +15,5 @@
 | @firebase/rules-unit-testing | 6.0 | Apache-2.0 | Firestore rules tests against the emulator | T-004 |
 | firebase-tools (external tool, not in package.json, D-002) | 15.39.0 | MIT | Firestore emulator and deploy, run via `pnpm dlx` | T-004 |
 | zod | 4.6 | MIT | Record schemas and validation in src/core (Spec Architecture, Core records) | T-101 |
+| @playwright/test | 1.66 | Apache-2.0 | End-to-end sign-in flow against the emulators (PLAN section 2, tests/e2e) | T-102 |
+| @testing-library/user-event | 14.6 | MIT | Typing and clicking in component tests | T-102 |

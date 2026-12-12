@@ -12,3 +12,5 @@ firebase-debug.log
 Thumbs.db
 *.local
 serviceAccount*.json
+test-results/
+playwright-report/

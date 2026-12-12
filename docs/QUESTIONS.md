@@ -49,3 +49,16 @@ Options:
 Recommendation: option 2. firebase-tools is never bundled or deployed, so the owner's license rule matters least there, and it avoids a 17-package exception list. This needs your approval in docs/DECISIONS.md because it deviates from the license-check scope in PLAN section 2 and D-001.
 
 T-004 can proceed once you answer.
+
+## Q-003 (T-102): The Firebase web config for `tmuorchestra` is not in the repository
+
+Sign-in needs the web app's `apiKey` and `appId`. They are public by design, but I do not have them and will not invent them. `src/data/firebase.ts` reads them from `VITE_FIREBASE_API_KEY` and `VITE_FIREBASE_APP_ID`; `projectId` and `authDomain` are fixed. Without them the deployed sign-in screen says sign-in is not set up. Emulator runs (tests, e2e) work without them.
+
+Options:
+
+1. **Commit the two values in `src/data/firebase.ts`.** Simplest, nothing to configure in CI, and allowed by CLAUDE.md. Recommended.
+2. **Store them as GitHub Actions variables and pass them to `pnpm build` in the deploy job.** Keeps them out of git, but a fresh clone cannot build a working app, which hurts handoff.
+
+Needed from you: Firebase console, Project settings, Your apps, then register a Web app if none exists, and send me the config snippet (`apiKey` and `appId` only). Also confirm Google and Email/Password are enabled under Authentication, and that `tmuorchestra.web.app` is in the authorized domains.
+
+Related note: the spec's Core records table lists `users.role` as admin, editor or viewer, but the Overview roles table and PLAN T-102 say admin or editor only. I followed the plan (and T-101's schema). Tell me if a viewer role is wanted.

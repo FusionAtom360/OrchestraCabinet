@@ -21,9 +21,17 @@ describe('firebase config', () => {
     expect(JSON.parse(read('.firebaserc')).projects.default).toBe('tmuorchestra');
   });
 
-  it('keeps the rules deny-all', () => {
+  it('never opens a rule to everyone: every allow needs the allowlist or admin check', () => {
     const rules = read('firestore.rules');
-    expect(rules).toContain('allow read, write: if false;');
     expect(rules).not.toMatch(/if true/);
+    const allows = rules.split('\n').filter((line) => line.trim().startsWith('allow '));
+    expect(allows.length).toBeGreaterThan(0);
+    for (const line of allows) expect(line).toMatch(/isAllowed\(\)|isAdmin\(\)/);
+  });
+
+  it('runs the Auth and Firestore emulators for the rules and end-to-end tests', () => {
+    const emulators = config.emulators as Record<string, { port?: number }>;
+    expect(emulators.auth?.port).toBe(9099);
+    expect(emulators.firestore?.port).toBe(8080);
   });
 });

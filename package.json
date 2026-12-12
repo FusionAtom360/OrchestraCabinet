@@ -14,10 +14,12 @@
     "typecheck": "tsc --noEmit",
     "licenses:check": "node scripts/license-check.ts",
     "spark:guard": "node scripts/spark-guard.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:rules && pnpm licenses:check && pnpm spark:guard && pnpm build",
-    "test:rules": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only firestore --project tmuorchestra \"vitest run --config vitest.rules.config.ts\""
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:rules && pnpm test:e2e && pnpm licenses:check && pnpm spark:guard && pnpm build",
+    "test:rules": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only firestore --project tmuorchestra \"vitest run --config vitest.rules.config.ts\"",
+    "test:e2e": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only auth,firestore --project tmuorchestra \"playwright test\""
   },
   "dependencies": {
+    "firebase": "^13.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
@@ -25,15 +27,16 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@playwright/test": "^1.66.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "firebase": "^13.5.0",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0",
     "prettier": "^3.10.2",
