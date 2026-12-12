@@ -34,7 +34,7 @@ Approved by the owner on 2026-12-11 (answer to Q-005, option 1). Extends D-001; 
 
 ## D-005 Invented fixtures replace the G-3 files (T-107)
 
-Proposed on 2026-12-11; awaiting owner approval. Deviates from PLAN T-107 ("fixtures from your G-3 files").
+Approved by the owner on 2026-12-11. Deviates from PLAN T-107 ("fixtures from your G-3 files").
 
 - The owner has no real lists yet, so T-107 uses invented data in `fixtures/dummy/`: 60 people with fictional surnames and `example.com` emails, 4 pieces with parts, 2 concerts with chairs and assignments, 9 events, and the name tag template seeded from `docs/Orchestra_Label.docx`. All of it parses with the schemas in src/core/schemas.ts.
 - `pnpm seed` (alias of `pnpm seed:dummy`) loads only that set, into the local emulators, through `writeWithHistoryTo`. It cannot reach the production project.
