@@ -98,3 +98,23 @@ Recommendation: option 1. It is the smallest exception, it is build-time only, a
 Needed from you: which option. Once answered I will build the rest of T-104 (layout, navigation, user menu, theme tokens, fonts, logos, 375 px layout, contrast test, screenshots). Nothing for T-104 has been committed; the two logo files are in `src/assets`, uncommitted.
 
 **Answered 2026-12-11:** option 1, recorded as D-004 in docs/DECISIONS.md. `axe-core` is allowed for dev only, used directly with no wrapper.
+
+## Q-006 (T-106): `pnpm bootstrap-admin` cannot write to Firestore through the Firebase CLI alone
+
+T-106 asks for a script that "uses the Firebase CLI login to create the first admin". Rules deny every write to `users/{email}` unless the caller is already an admin, so the first admin must be written with owner credentials, not through the client SDK. `firebase-tools` 15.39.0 (pinned per D-002) has no command that writes a Firestore document: `firestore` offers only delete, bulkdelete, indexes, locations, operations, databases and backups. So the script cannot just shell out to the CLI.
+
+The only route that uses "the CLI login" is to read the refresh token the CLI stores on this machine (`~/.config/configstore/firebase-tools.json`), exchange it for an access token at Google's OAuth endpoint, and call the Firestore REST API. That exchange needs the CLI's own OAuth client id and secret. They are public in the open-source CLI, but they are secret-shaped strings, and CLAUDE.md says never to write secrets to files. I have not written the script and have not read the token file.
+
+Options:
+
+1. **Read the CLI's stored login and pull the client id and secret from the pinned CLI at run time** (from the `pnpm dlx` install of firebase-tools 15.39.0, not copied into the repository). Nothing secret-shaped is committed, and the script does what T-106 says. It depends on firebase-tools internals, so raising the pin means re-checking the script.
+2. **Use Application Default Credentials** (`gcloud auth application-default login`, then the script calls the REST API with that token). No client secret handling at all, and a standard supported route. It needs the Google Cloud CLI installed and a second login, so it is not "the Firebase CLI login" as PLAN says.
+3. **Use a one-time Firestore rules switch.** `pnpm bootstrap-admin` deploys temporary rules that allow creating the first admin when `users` is empty, and the script restores the real rules. It uses the CLI login only, but the project is briefly open to any signed-in user and the real rules must be restored, so it conflicts with "deny by default".
+
+Recommendation: option 1, unless you would rather install gcloud, in which case option 2 is cleaner.
+
+Also decided without needing your input, for your information: the last-admin guard will be a rule that nobody can delete or demote their own `users` record, plus an Admin screen check. Firestore rules cannot count documents, so this is the only form of the guard that rules can enforce. It means an admin cannot remove themselves; another admin must.
+
+Needed from you: which option (and the guard approach, if you object). Nothing for T-106 has been written or committed.
+
+**Answered 2026-12-11:** option 1. `pnpm bootstrap-admin` runs under the pinned firebase-tools and uses its own login code, so no OAuth client value is stored in the repository. The last-admin guard is as proposed.

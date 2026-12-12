@@ -16,7 +16,8 @@
     "spark:guard": "node scripts/spark-guard.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:rules && pnpm test:e2e && pnpm licenses:check && pnpm spark:guard && pnpm build",
     "test:rules": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only firestore --project tmuorchestra \"vitest run --config vitest.rules.config.ts\"",
-    "test:e2e": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only auth,firestore --project tmuorchestra \"playwright test\""
+    "test:e2e": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only auth,firestore --project tmuorchestra \"playwright test\"",
+    "bootstrap-admin": "pnpm dlx --package=firebase-tools@15.39.0 node scripts/bootstrap-admin.ts"
   },
   "dependencies": {
     "@fontsource/crimson-text": "^5.3.1",

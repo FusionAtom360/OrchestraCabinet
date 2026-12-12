@@ -12,3 +12,4 @@ export {
   type HistoryPage,
   type HistoryRow,
 } from './historyLog';
+export { addUser, changeRole, listUsers, removeUser, USER_LIMIT } from './users';

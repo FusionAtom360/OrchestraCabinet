@@ -8,3 +8,4 @@ export {
   revertChange,
   type FieldChange,
 } from './history';
+export { normalizeEmail, removalBlocker, roleChangeBlocker } from './users';

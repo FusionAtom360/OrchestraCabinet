@@ -1,4 +1,5 @@
 import {
+  AdminScreen,
   AppShell,
   HistoryScreen,
   NoAccessScreen,
@@ -25,6 +26,8 @@ export function App() {
         <AppShell user={session.user} route={route}>
           {route.path === '/history' ? (
             <HistoryScreen />
+          ) : route.path === '/admin' && session.user.role === 'admin' ? (
+            <AdminScreen user={session.user} />
           ) : (
             <PlaceholderScreen route={route} user={session.user} />
           )}

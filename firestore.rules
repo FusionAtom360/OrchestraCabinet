@@ -29,13 +29,18 @@ service cloud.firestore {
       let data = request.resource.data;
       return data.keys().hasOnly(['email', 'role'])
         && data.email == email
+        && email == email.lower()
         && data.role in ['admin', 'editor'];
     }
 
     match /users/{email} {
       allow read: if isAllowed();
-      allow create, update: if isAdmin() && validUser(email);
-      allow delete: if isAdmin();
+      // Nobody can delete or demote their own record, so the last admin can never be removed:
+      // rules cannot count documents, and only another admin can remove an admin.
+      allow create: if isAdmin() && validUser(email);
+      allow update: if isAdmin() && validUser(email)
+        && (email != callerEmail() || request.resource.data.role == 'admin');
+      allow delete: if isAdmin() && email != callerEmail();
     }
 
     function historyPath(id) {

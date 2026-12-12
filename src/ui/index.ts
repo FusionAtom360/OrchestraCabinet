@@ -1,3 +1,4 @@
+export { AdminScreen } from './AdminScreen';
 export { AppShell } from './AppShell';
 export { HistoryScreen } from './HistoryScreen';
 export { NoAccessScreen } from './NoAccessScreen';
