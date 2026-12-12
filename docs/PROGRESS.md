@@ -1,1 +1,1 @@
-- T-001 2026-12-11 (commit pending) Project skeleton: Vite, React, strict TS, pnpm, eslint, prettier, vitest, MIT LICENSE.
+- T-001 2026-12-11 (3eaa1df) Project skeleton: Vite, React, strict TS, pnpm, eslint, prettier, vitest, MIT LICENSE.
