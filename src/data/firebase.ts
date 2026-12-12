@@ -2,13 +2,13 @@ import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 
-// The Firebase web config is public by design. The API key and app id come from the build
-// environment (VITE_FIREBASE_API_KEY, VITE_FIREBASE_APP_ID); see docs/QUESTIONS.md Q-003.
+// The Firebase web config is public by design (docs/QUESTIONS.md Q-003). Access is enforced by
+// the Firestore rules and the allowlist, not by hiding these values.
 const useEmulator = import.meta.env.VITE_USE_EMULATOR === 'true';
 
 const config = {
-  apiKey: useEmulator ? 'demo-api-key' : (import.meta.env.VITE_FIREBASE_API_KEY ?? ''),
-  appId: import.meta.env.VITE_FIREBASE_APP_ID ?? '',
+  apiKey: useEmulator ? 'demo-api-key' : 'AIzaSyDLSGoDMqTzdUrZdHdI6wgvImTjmQzG3k4',
+  appId: '1:1035073367741:web:d49876f63f6034d4eb91d4',
   authDomain: 'tmuorchestra.firebaseapp.com',
   projectId: 'tmuorchestra',
 };

@@ -62,3 +62,5 @@ Options:
 Needed from you: Firebase console, Project settings, Your apps, then register a Web app if none exists, and send me the config snippet (`apiKey` and `appId` only). Also confirm Google and Email/Password are enabled under Authentication, and that `tmuorchestra.web.app` is in the authorized domains.
 
 Related note: the spec's Core records table lists `users.role` as admin, editor or viewer, but the Overview roles table and PLAN T-102 say admin or editor only. I followed the plan (and T-101's schema). Tell me if a viewer role is wanted.
+
+**Answered 2026-12-11:** option 1. The owner supplied the web config; `apiKey` and `appId` are committed in `src/data/firebase.ts`. The viewer-role note stays open.
