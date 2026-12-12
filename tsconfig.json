@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"]
   },
-  "include": ["src", "tests", "scripts", "vite.config.ts", "eslint.config.js"]
+  "include": ["src", "tests", "scripts", "fixtures", "vite.config.ts", "eslint.config.js"]
 }

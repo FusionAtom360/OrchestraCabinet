@@ -31,3 +31,13 @@ Approved by the owner on 2026-12-11 (answer to Q-005, option 1). Extends D-001; 
 - `axe-core` is MPL-2.0, which is file-level copyleft: it binds only changes to axe-core's own files, and we make none. It runs in unit and Playwright accessibility tests and is never bundled or deployed.
 - The license check allows MPL-2.0 for `axe-core` itself in dev dependencies only. It is used directly, with no wrapper package (`@axe-core/playwright`, `jest-axe`, `vitest-axe` are not used), so the exception is one package. Any other MPL package, or axe-core in the production tree, still fails.
 - Also in T-104, with no deviation: `@fontsource/roboto` and `@fontsource/crimson-text` (OFL-1.1) supply the brand fonts (Q-004, option 1).
+
+## D-005 Invented fixtures replace the G-3 files (T-107)
+
+Proposed on 2026-12-11; awaiting owner approval. Deviates from PLAN T-107 ("fixtures from your G-3 files").
+
+- The owner has no real lists yet, so T-107 uses invented data in `fixtures/dummy/`: 60 people with fictional surnames and `example.com` emails, 4 pieces with parts, 2 concerts with chairs and assignments, 9 events, and the name tag template seeded from `docs/Orchestra_Label.docx`. All of it parses with the schemas in src/core/schemas.ts.
+- `pnpm seed` (alias of `pnpm seed:dummy`) loads only that set, into the local emulators, through `writeWithHistoryTo`. It cannot reach the production project.
+- Removal at go-live: delete `fixtures/dummy/` and the seed files listed in its README. Production is never seeded, so nothing live needs deleting.
+- G-3 is waived for fixtures only. It is still required before any real data is used: T-202's import check ("importing the G-3 `Orchestra_List.xlsx` fixture") and G-5 need the real files.
+
