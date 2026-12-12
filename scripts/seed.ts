@@ -80,7 +80,11 @@ export async function seedDummy(db: Firestore): Promise<SeedResult> {
   return result;
 }
 
-/** Creates the dev sign-in account in the Auth emulator (no-op if it already exists). */
+/**
+ * Creates the dev sign-in account in the Auth emulator and marks its email verified, because the
+ * rules admit only verified emails (T-150). Safe to run again. "Bearer owner" is the emulator's
+ * admin token.
+ */
 export async function createDevAdminAccount(fetcher: typeof fetch = fetch): Promise<void> {
   const response = await fetcher(`${AUTH_BASE}/accounts:signUp?key=demo-api-key`, {
     method: 'POST',
@@ -90,4 +94,20 @@ export async function createDevAdminAccount(fetcher: typeof fetch = fetch): Prom
   if (!response.ok && !(await response.text()).includes('EMAIL_EXISTS')) {
     throw new Error('Could not create the dev sign-in account in the Auth emulator');
   }
+  const admin = `http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/${PROJECT}`;
+  const headers = { 'content-type': 'application/json', authorization: 'Bearer owner' };
+  const found = await fetcher(`${admin}/accounts:lookup`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ email: [DEV_ADMIN.email] }),
+  });
+  const localId = ((await found.json()) as { users?: { localId: string }[] }).users?.[0]?.localId;
+  const verified = localId
+    ? await fetcher(`${admin}/accounts:update`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ localId, emailVerified: true }),
+      })
+    : undefined;
+  if (!verified?.ok) throw new Error('Could not mark the dev sign-in account verified');
 }

@@ -267,7 +267,7 @@ Phase 2 builds every editor screen in Module 1 and ends with the librarian's fol
 **T-201 People.** Spec M1 (Editor screens 1). Depends on T-107.
 
 - Build: a spreadsheet-style grid of people with inline editing, sorting, filtering by status and instrument, add and mark inactive. Every save goes through `writeWithHistory`.
-- Done when: Playwright edits a cell, reloads, and sees the change plus a history entry; filtering by professional shows only professionals; the grid shows 200 people without paging lag (record the time).
+- Done when: Playwright edits a cell, reloads, and sees the change plus a history entry; filtering by professional shows only professionals; the grid shows 200 people without paging lag (record the time); and the seeded people, pieces and concerts appear after `pnpm seed`.
 
 **T-202 Spreadsheet import.** Spec M1 (Data entry rules). Depends on T-201.
 
@@ -277,12 +277,12 @@ Phase 2 builds every editor screen in Module 1 and ends with the librarian's fol
 **T-203 Library.** Spec M1 (Editor screens 2, OneDrive library index). Depends on T-107.
 
 - Build: pieces with title, composer, composer years, arranger, year, duration and instrumentation; parts with name, number, page count and OneDrive link; bulk paste of part names and links; an indicator for parts with no link.
-- Done when: pasting 20 tab-separated part rows creates 20 parts; a link that is not an https URL is rejected; the piece list filters by composer.
+- Done when: pasting 20 tab-separated part rows creates 20 parts; a link that is not an https URL is rejected; the piece list filters by composer; and the seeded people, pieces and concerts appear after `pnpm seed`.
 
 **T-204 Concerts.** Spec M1 (Editor screens 3). Depends on T-203.
 
 - Build: concerts with title, semester, date and time, venue, rehearsal and dress rehearsal dates, deadlines and program text; program order by drag and drop with an intermission marker.
-- Done when: reordering pieces persists after reload; a test confirms times display in Pacific time across a daylight-saving change.
+- Done when: reordering pieces persists after reload; a test confirms times display in Pacific time across a daylight-saving change; and the seeded people, pieces and concerts appear after `pnpm seed`.
 
 **T-205 Seating.** Spec M1 (Editor screens 4). Depends on T-201, T-204.
 

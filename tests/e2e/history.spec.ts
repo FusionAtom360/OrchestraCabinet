@@ -50,6 +50,8 @@ test.describe('history screen', () => {
     await expect(page.getByRole('heading', { name: 'History' })).toBeVisible();
 
     await page.getByLabel('Collection').selectOption('people');
+    // The seed also fills History (T-157), so narrow to this test's editor.
+    await page.getByLabel('Editor email').fill('kim@example.com');
     await page.getByRole('button', { name: 'Apply filters' }).click();
     const first = page.locator('.history-entry').filter({ hasText: 'kim@example.com' });
     await expect(first).toContainText('Dec 11, 2026, 12:30 PM');
@@ -57,6 +59,8 @@ test.describe('history screen', () => {
 
     await first.getByRole('button', { name: /Revert/ }).click();
     await expect(page.getByRole('status')).toContainText('Reverted');
+    await page.getByLabel('Editor email').fill('');
+    await page.getByRole('button', { name: 'Apply filters' }).click();
     await expect(page.locator('.history-entry').first()).toContainText(EMAIL);
 
     const record = await fetch(`${FIRESTORE}/people/e2e-ann`, { headers: OWNER });
