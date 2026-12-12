@@ -10,7 +10,11 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "lint": "eslint .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "licenses:check": "node scripts/license-check.ts",
+    "spark:guard": "node scripts/spark-guard.ts",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm licenses:check && pnpm spark:guard && pnpm build"
   },
   "dependencies": {
     "react": "^19.3.1",
