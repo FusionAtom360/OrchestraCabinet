@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Write deploy credential to a private temporary file
+        env:
+          FIREBASE_SERVICE_ACCOUNT_TMUORCHESTRA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TMUORCHESTRA }}
+        run: |
+          umask 077
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_TMUORCHESTRA" > "$RUNNER_TEMP/firebase-deploy-key.json"
+      - name: Deploy Hosting and Firestore rules and indexes
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-deploy-key.json
+        run: pnpm dlx firebase-tools@15.39.0 deploy --only hosting,firestore --project tmuorchestra --non-interactive
+      - name: Remove deploy credential
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-deploy-key.json"
