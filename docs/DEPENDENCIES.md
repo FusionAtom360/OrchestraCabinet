@@ -14,3 +14,4 @@
 | firebase | 13.5 | Apache-2.0 | Firestore client used by the rules tests now, and by src/data later | T-004 |
 | @firebase/rules-unit-testing | 6.0 | Apache-2.0 | Firestore rules tests against the emulator | T-004 |
 | firebase-tools (external tool, not in package.json, D-002) | 15.39.0 | MIT | Firestore emulator and deploy, run via `pnpm dlx` | T-004 |
+| zod | 4.6 | MIT | Record schemas and validation in src/core (Spec Architecture, Core records) | T-101 |
