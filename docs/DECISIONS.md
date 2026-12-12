@@ -9,3 +9,11 @@ Approved by the owner on 2026-12-11 (answer to Q-001, option 2). Deviates from P
 - Production dependencies must use MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD or OFL-1.1. No exceptions.
 - Dev-only dependencies may also use BlueOak-1.0.0 and CC-BY-4.0, and MPL-2.0 for `lightningcss` and its platform packages (`lightningcss-*`) only. A new MPL-2.0 package still fails the check.
 - Currently affected, all build-time only: minimatch, lru-cache, @isaacs/nonrecursive-glob-match (BlueOak); caniuse-lite (CC-BY-4.0); lightningcss, lightningcss-win32-x64-msvc (MPL-2.0).
+
+## D-002 firebase-tools runs through pinned `pnpm dlx`, outside the dependency tree (T-004)
+
+Approved by the owner on 2026-12-11 (answer to Q-002, option 2). Narrows the scope of the license check in PLAN section 2 and D-001.
+
+- `firebase-tools` is not in package.json. `pnpm test:rules` runs it as `pnpm dlx firebase-tools@15.39.0`. It is a build-time tool that is never bundled or deployed, so the license check does not cover its own dependency tree (17 packages were outside the list).
+- `firebase` and `@firebase/rules-unit-testing` are normal dev dependencies and pass the license check.
+- Raising the pinned firebase-tools version is a deliberate edit to the `test:rules` script. T-005's CI uses the same command.

@@ -11,3 +11,6 @@
 | eslint, @eslint/js, typescript-eslint, eslint-plugin-react-hooks, globals | 10.16, 10.0, 8.75, 7.1, 17.15 | MIT | Linting | T-001 |
 | prettier | 3.10 | MIT | Formatting | T-001 |
 | @types/react, @types/react-dom, @types/node | latest | MIT | Type definitions | T-001 |
+| firebase | 13.5 | Apache-2.0 | Firestore client used by the rules tests now, and by src/data later | T-004 |
+| @firebase/rules-unit-testing | 6.0 | Apache-2.0 | Firestore rules tests against the emulator | T-004 |
+| firebase-tools (external tool, not in package.json, D-002) | 15.39.0 | MIT | Firestore emulator and deploy, run via `pnpm dlx` | T-004 |

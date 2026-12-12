@@ -1,3 +1,4 @@
 - T-001 2026-12-11 (3eaa1df) Project skeleton: Vite, React, strict TS, pnpm, eslint, prettier, vitest, MIT LICENSE.
 - T-002 2026-12-11 Guardrail files: CLAUDE.md, QUESTIONS.md and DECISIONS.md added; the command files already matched PLAN section 3; test src/guardrails.test.ts enforces exact match.
 - T-003 2026-12-11 The check command: `pnpm check` runs prettier, eslint (Firebase and DOM import boundaries), tsc, vitest, license check (strict prod, dev exceptions per D-001), Spark guard and build; scripts/ has the license check and Spark guard with tests; no new dependencies.
+- T-004 2026-12-11 Firebase config and emulator: firebase.json (Hosting SPA rewrites, Firestore only), .firebaserc, deny-all rules, indexes, rules harness in tests/rules run by `pnpm test:rules` inside `pnpm check`; firebase-tools via pinned pnpm dlx per D-002.

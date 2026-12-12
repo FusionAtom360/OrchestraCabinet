@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "licenses:check": "node scripts/license-check.ts",
     "spark:guard": "node scripts/spark-guard.ts",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm licenses:check && pnpm spark:guard && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:rules && pnpm licenses:check && pnpm spark:guard && pnpm build",
+    "test:rules": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only firestore --project tmuorchestra \"vitest run --config vitest.rules.config.ts\""
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
@@ -30,6 +32,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "firebase": "^13.5.0",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0",
     "prettier": "^3.10.2",

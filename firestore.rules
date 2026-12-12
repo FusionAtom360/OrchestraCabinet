@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// Deny everything until sign-in and the allowlist arrive (T-102).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
