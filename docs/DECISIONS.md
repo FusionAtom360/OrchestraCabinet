@@ -56,3 +56,12 @@ Answer to Q-007, given by the owner on 2026-12-11: option 1, "Google sign-in onl
 - The email and password form is removed from the sign-in screen. There is no sign-up or verification step in the app.
 - A signed-in account whose email is not verified (only possible through an Email/Password account made outside the app) sees a message that says so and offers "Sign out". It never reaches the home screen.
 - Owner step: in the Firebase console, turn off the Email/Password provider (or open sign-up) and report whether the console allowed it. Until then the rules are what protect the allowlist.
+
+## D-008 Template files live in their own documents (T-152)
+
+Answer to Q-008, given by the owner on 2026-12-12: option 2, with the 700 KB file limit I proposed. Fixes review finding H-2.
+
+- A template record keeps `fileHash` (SHA-256 of the file, hex) and `fileSize` (bytes) instead of the file. The file itself is one immutable document at `templates/{id}/files/{fileHash}` holding the base64 text, so the record and every history entry stay small and a revert is exact.
+- Changing the file writes a new file document (named by its hash, so the same bytes are stored once) in the same transaction as the record and its history entry. Reverting or re-creating a record just points it at a file document that is still there.
+- File documents are content, not records: they can be created but never changed or deleted, and carry no history entry of their own. The template record's history entry names the file that each version used. They are kept after a template is deleted so that reverting the delete works; the cost is under 1 MB of storage per distinct file against the 1 GiB Spark cap.
+- Limit: a template file may be at most 700 KB (716,800 bytes). That is 955,736 base64 characters, which fits a Firestore document under 1 MiB. The app refuses a larger file with "This file is too large. Template files must be under 700 KB." before any write; the rules also reject it. This narrows the spec's "under 1 MB" because base64 of 1 MB cannot fit one document.

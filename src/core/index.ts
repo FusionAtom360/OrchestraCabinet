@@ -9,3 +9,9 @@ export {
   type FieldChange,
 } from './history';
 export { normalizeEmail, removalBlocker, roleChangeBlocker } from './users';
+export {
+  TEMPLATE_FILE_MAX_BYTES,
+  TEMPLATE_FILE_TOO_LARGE,
+  base64ByteLength,
+  templateFileError,
+} from './templateFile';

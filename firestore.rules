@@ -137,10 +137,35 @@ service cloud.firestore {
       allow create, update: if loggedWrite('stagePlans', id);
       allow delete: if loggedDelete('stagePlans', id);
     }
+    // The record holds only the file's hash and size; the file is its own immutable document
+    // (D-008), so history entries stay far below the 1 MiB document limit.
+    function validTemplate(id) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(
+          ['type', 'name', 'version', 'fileHash', 'fileSize', 'layout',
+           'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && (!('fileHash' in data)
+          || (data.fileHash is string
+            && data.fileSize is int
+            && data.fileSize <= 716800
+            && existsAfter(/databases/$(database)/documents/templates/$(id)/files/$(data.fileHash))));
+    }
+
     match /templates/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('templates', id);
+      allow create, update: if loggedWrite('templates', id) && validTemplate(id);
       allow delete: if loggedDelete('templates', id);
+
+      // Create-only: a file never changes and is kept after its template is deleted, so a
+      // revert can bring it back. 955736 characters is 700 KB of file bytes in base64.
+      match /files/{hash} {
+        allow read: if isAllowed();
+        allow create: if isAllowed()
+          && request.resource.data.keys().hasOnly(['base64', 'size'])
+          && request.resource.data.base64 is string
+          && request.resource.data.base64.size() <= 955736
+          && request.resource.data.size is int;
+      }
     }
   }
 }

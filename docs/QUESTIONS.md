@@ -150,3 +150,5 @@ Options:
 Recommendation: option 2, because it keeps revert exact and keeps the spec's 1 MB limit. Under option 2 the limit I would enforce is 700 KB of file bytes (about 933 KB of base64, under the 1 MiB document limit with room for fields), refused with a plain message such as "This file is too large. Template files must be under 700 KB." before any write. Say if you want a different limit, since the spec says "under 1 MB" and base64 of 1 MB would not fit one document.
 
 Needed from you: which option, and the file size limit if not 700 KB. Nothing for T-152 has been written or committed.
+
+**Answered 2026-12-12:** option 2 (a file document per version), limit 700 KB of file bytes, recorded as D-008 in docs/DECISIONS.md.

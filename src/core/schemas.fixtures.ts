@@ -87,7 +87,8 @@ export const validTemplate = {
   type: 'nameTag',
   name: 'Orchestra_Label',
   version: 1,
-  fileBase64: 'UEsDBBQ=',
+  fileHash: 'a'.repeat(64),
+  fileSize: 8,
 };
 
 export const validUser = { email: 'kim@example.edu', role: 'admin' };

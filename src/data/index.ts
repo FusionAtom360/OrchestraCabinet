@@ -13,3 +13,4 @@ export {
   type HistoryRow,
 } from './historyLog';
 export { addUser, changeRole, listUsers, removeUser, USER_LIMIT } from './users';
+export { loadTemplateFile } from './templateFiles';

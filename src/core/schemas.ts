@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { TEMPLATE_FILE_MAX_BYTES } from './templateFile';
 
 // Record schemas for every collection in the spec's Core records table.
 // Dates are JavaScript Dates here: src/data converts Firestore Timestamps at the boundary,
@@ -110,18 +111,29 @@ export const stagePlanSchema = z.object({
   ),
 });
 
-// A template is either a stored file (base64, under 1 MB) or a layout definition.
+// A template is either a stored file or a layout definition. The file is not in the record: it
+// sits in templates/{id}/files/{fileHash} (D-008), so the record and its history entries stay small.
 export const templateSchema = z
   .object({
     type: z.enum(TEMPLATE_TYPES),
     name: text,
     version: count,
-    fileBase64: z.string().min(1).optional(),
+    fileHash: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
+    fileSize: count.max(TEMPLATE_FILE_MAX_BYTES).optional(),
     layout: z.record(z.string(), z.unknown()).optional(),
+    // Never stored in the record (D-008): a record that carries the file is invalid.
+    fileBase64: z.never().optional(),
   })
-  .refine((t) => t.fileBase64 !== undefined || t.layout !== undefined, {
-    path: ['fileBase64'],
+  .refine((t) => t.fileHash !== undefined || t.layout !== undefined, {
+    path: ['fileHash'],
     message: 'Provide a file or a layout',
+  })
+  .refine((t) => (t.fileHash === undefined) === (t.fileSize === undefined), {
+    path: ['fileSize'],
+    message: 'A file needs its size, and a size needs its file',
   });
 
 // Stored at users/{email}.

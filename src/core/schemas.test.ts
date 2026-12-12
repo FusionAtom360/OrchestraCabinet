@@ -128,8 +128,23 @@ describe('malformed records are rejected with a field-level error', () => {
   });
 
   it('template with neither a file nor a layout', () => {
-    const rest = omit(fx.validTemplate, 'fileBase64');
-    expect(failedPaths(templateSchema, rest)).toEqual(['fileBase64']);
+    const rest = omit(fx.validTemplate, 'fileHash', 'fileSize');
+    expect(failedPaths(templateSchema, rest)).toEqual(['fileHash']);
+  });
+
+  it('template with a file hash that is not SHA-256 hex, or a file size over the limit', () => {
+    expect(failedPaths(templateSchema, { ...fx.validTemplate, fileHash: 'xyz' })).toEqual([
+      'fileHash',
+    ]);
+    expect(failedPaths(templateSchema, { ...fx.validTemplate, fileSize: 800_000 })).toEqual([
+      'fileSize',
+    ]);
+  });
+
+  it('template that still carries the file inside the record', () => {
+    expect(templateSchema.safeParse({ ...fx.validTemplate, fileBase64: 'UEsDBBQ=' }).success).toBe(
+      false,
+    );
   });
 
   it('user with a bad email or an unknown role', () => {

@@ -10,6 +10,7 @@ import {
   type Query,
 } from 'firebase/firestore';
 import { seedDummy, type SeedResult } from '../../scripts/seed';
+import { readTemplateFile } from '../../src/data/templateFiles';
 import { templateSchema } from '../../src/core/schemas';
 import { buildAssignments, buildChairs, buildPeople } from '../../fixtures/dummy';
 
@@ -56,7 +57,14 @@ describe('seed', () => {
 
         const templates = await getDocs(collection(db, 'templates'));
         expect(templates.size).toBe(1);
-        expect(templateSchema.safeParse(templates.docs[0]?.data()).success).toBe(true);
+        const template = templates.docs[0]?.data();
+        expect(templateSchema.safeParse(template).success).toBe(true);
+        // The seeded 267 KB label still loads, from its own file document.
+        const label = readFileSync('docs/Orchestra_Label.docx');
+        expect(template?.fileSize).toBe(label.length);
+        expect(await readTemplateFile(db, templates.docs[0]!.id, template?.fileHash)).toBe(
+          label.toString('base64'),
+        );
 
         // One history entry per written record: nothing was written without a history entry.
         const history = await count(collection(db, 'history'));
