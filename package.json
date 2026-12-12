@@ -19,6 +19,8 @@
     "test:e2e": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only auth,firestore --project tmuorchestra \"playwright test\""
   },
   "dependencies": {
+    "@fontsource/crimson-text": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
     "firebase": "^13.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -35,6 +37,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",

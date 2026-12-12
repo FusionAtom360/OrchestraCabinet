@@ -23,3 +23,11 @@ Approved by the owner on 2026-12-11 (answer to Q-002, option 2). Narrows the sco
 Reported by the owner on 2026-12-11 at gate G-2. The Firestore database for `tmuorchestra` was created in `nam5` (US multi-region). The location is permanent and cannot be changed later. No deviation from the spec.
 
 - Deploy service account roles confirmed working in CI run 48929728512: Service Usage Consumer and Firebase Rules Admin, plus Hosting and index access. The secret is the repository secret `FIREBASE_SERVICE_ACCOUNT_TMUORCHESTRA`.
+
+## D-004 axe-core (MPL-2.0) allowed as a dev-only test dependency (T-104)
+
+Approved by the owner on 2026-12-11 (answer to Q-005, option 1). Extends D-001; deviates from PLAN section 2.
+
+- `axe-core` is MPL-2.0, which is file-level copyleft: it binds only changes to axe-core's own files, and we make none. It runs in unit and Playwright accessibility tests and is never bundled or deployed.
+- The license check allows MPL-2.0 for `axe-core` itself in dev dependencies only. It is used directly, with no wrapper package (`@axe-core/playwright`, `jest-axe`, `vitest-axe` are not used), so the exception is one package. Any other MPL package, or axe-core in the production tree, still fails.
+- Also in T-104, with no deviation: `@fontsource/roboto` and `@fontsource/crimson-text` (OFL-1.1) supply the brand fonts (Q-004, option 1).

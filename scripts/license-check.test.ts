@@ -68,6 +68,17 @@ describe('checkLicenses', () => {
     expect(violations[0]).toContain('some-mpl-lib');
   });
 
+  it('allows MPL-2.0 for axe-core in dev only (D-004)', () => {
+    const ok: LicenseReport = { ...clean, 'MPL-2.0': [pkg('axe-core')] };
+    expect(checkLicenses(clean, ok)).toEqual([]);
+
+    const prod: LicenseReport = { 'MPL-2.0': [pkg('axe-core')] };
+    expect(checkLicenses(prod, prod)).toHaveLength(1);
+
+    const wrapper: LicenseReport = { ...clean, 'MPL-2.0': [pkg('@axe-core/playwright')] };
+    expect(checkLicenses(clean, wrapper)).toHaveLength(1);
+  });
+
   it('still fails a dev package with a disallowed license', () => {
     const all: LicenseReport = { ...clean, 'GPL-3.0': [pkg('copyleft')] };
     expect(checkLicenses(clean, all)).toHaveLength(1);

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { describeAuthError, isConfigured, signInWithEmail, signInWithGoogle } from '../data';
+import { Logo } from './Logo';
 
 export function SignInScreen() {
   const [email, setEmail] = useState('');
@@ -25,14 +26,20 @@ export function SignInScreen() {
   }
 
   return (
-    <main>
+    <main className="auth-card">
+      <Logo background="white" />
       <h1>TMU Orchestra Cabinet</h1>
       <p>Sign in with the email address an admin added for you.</p>
       {!isConfigured && (
         <p role="alert">Sign-in is not set up for this copy of the app yet. Ask the app owner.</p>
       )}
       {message && <p role="alert">{message}</p>}
-      <button type="button" disabled={busy} onClick={() => void run(signInWithGoogle)}>
+      <button
+        type="button"
+        className="button"
+        disabled={busy}
+        onClick={() => void run(signInWithGoogle)}
+      >
         Sign in with Google
       </button>
       <form onSubmit={onSubmit}>
@@ -60,7 +67,7 @@ export function SignInScreen() {
             onChange={(e) => setPassword(e.target.value)}
           />
         </p>
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="button" disabled={busy}>
           Sign in
         </button>
       </form>

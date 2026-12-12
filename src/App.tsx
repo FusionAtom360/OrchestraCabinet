@@ -1,7 +1,15 @@
-import { HomeScreen, NoAccessScreen, SignInScreen, useSession } from './ui';
+import {
+  AppShell,
+  NoAccessScreen,
+  PlaceholderScreen,
+  SignInScreen,
+  useRoute,
+  useSession,
+} from './ui';
 
 export function App() {
   const session = useSession();
+  const route = useRoute();
   switch (session.status) {
     case 'loading':
       return <p role="status">Loading…</p>;
@@ -12,6 +20,10 @@ export function App() {
     case 'error':
       return <NoAccessScreen email={session.email} failed />;
     case 'ready':
-      return <HomeScreen user={session.user} />;
+      return (
+        <AppShell user={session.user} route={route}>
+          <PlaceholderScreen route={route} user={session.user} />
+        </AppShell>
+      );
   }
 }

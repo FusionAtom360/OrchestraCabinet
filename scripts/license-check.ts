@@ -1,6 +1,6 @@
 // License check (Decision D-001). Production dependencies must use a permissive license with no
-// exceptions. Dev-only tooling may also use BlueOak-1.0.0, CC-BY-4.0 and, for lightningcss only,
-// MPL-2.0.
+// exceptions. Dev-only tooling may also use BlueOak-1.0.0, CC-BY-4.0 and, for lightningcss (D-001)
+// and axe-core (D-004) only, MPL-2.0.
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
@@ -23,6 +23,7 @@ export const PROD_LICENSES = [
 const DEV_EXTRA_LICENSES = ['BlueOak-1.0.0', 'CC-BY-4.0'];
 const isLightningcss = (name: string) =>
   name === 'lightningcss' || name.startsWith('lightningcss-');
+const isMplDevException = (name: string) => isLightningcss(name) || name === 'axe-core';
 
 /** True when an SPDX id or expression (with OR, AND and parentheses) is covered by `allowed`. */
 export function isAllowed(expression: string, allowed: readonly string[]): boolean {
@@ -68,7 +69,7 @@ export function checkLicenses(prod: LicenseReport, all: LicenseReport): string[]
       const ok = isProd
         ? isAllowed(license, PROD_LICENSES)
         : isAllowed(license, [...PROD_LICENSES, ...DEV_EXTRA_LICENSES]) ||
-          (license === 'MPL-2.0' && isLightningcss(name));
+          (license === 'MPL-2.0' && isMplDevException(name));
       if (!ok)
         violations.push(
           `${name}: ${license} is not allowed for ${isProd ? 'production' : 'dev'} dependencies`,

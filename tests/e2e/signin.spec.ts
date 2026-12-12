@@ -1,42 +1,12 @@
 import { expect, test } from '@playwright/test';
-
-const AUTH = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
-const FIRESTORE = 'http://127.0.0.1:8080/v1/projects/tmuorchestra/databases/(default)/documents';
-const PASSWORD = 'correct-horse-9';
-
-async function createAccount(email: string) {
-  const response = await fetch(`${AUTH}/accounts:signUp?key=demo-api-key`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true }),
-  });
-  expect(response.ok).toBe(true);
-}
-
-// "Bearer owner" bypasses the rules in the emulator, as the Admin SDK would.
-async function allowlist(email: string, role: 'admin' | 'editor') {
-  const response = await fetch(`${FIRESTORE}/users?documentId=${encodeURIComponent(email)}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: 'Bearer owner' },
-    body: JSON.stringify({
-      fields: { email: { stringValue: email }, role: { stringValue: role } },
-    }),
-  });
-  expect(response.ok).toBe(true);
-}
-
-async function signIn(page: import('@playwright/test').Page, email: string) {
-  await page.goto('/');
-  await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-}
+import { allowlist, createAccount, signIn } from './helpers';
 
 test('an allowlisted editor signs in and lands on the home screen', async ({ page }) => {
   await createAccount('editor@example.com');
   await allowlist('editor@example.com', 'editor');
   await signIn(page, 'editor@example.com');
   await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+  await page.getByRole('button', { name: 'Account menu' }).click();
   await expect(page.getByText('editor@example.com')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out' }).click();

@@ -64,3 +64,37 @@ Needed from you: Firebase console, Project settings, Your apps, then register a 
 Related note: the spec's Core records table lists `users.role` as admin, editor or viewer, but the Overview roles table and PLAN T-102 say admin or editor only. I followed the plan (and T-101's schema). Tell me if a viewer role is wanted.
 
 **Answered 2026-12-11:** option 1. The owner supplied the web config; `apiKey` and `appId` are committed in `src/data/firebase.ts`. The viewer-role note stays open.
+
+## Q-004 (T-104): The supplied logos and font files are not in src/assets
+
+T-104 says to build the header with "supplied logos from src/assets" and to use Roboto for UI and Crimson Text for headings. `src/assets` holds only `.gitkeep` (no commit has ever added anything else), and `docs/` has no standalone logo file: only the brand manual PDF and a mockup that cannot render without its canvas runtime. CLAUDE.md and BRAND.md forbid redrawing, recoloring or recreating a logo, so I cannot stand in a drawn or typeset mark for the real one. No Roboto or Crimson Text files are in the repo either.
+
+Everything else in T-104 (layout, navigation, user menu, tokens, responsive layout, axe test, contrast test, screenshots) is unaffected, but the header and sign-in screens would ship without the brand mark.
+
+Options:
+
+1. **You supply the logo files; fonts come from npm.** Add the approved variants (at least the full-color or navy logotype and the brandmark, as SVG or PNG) to `src/assets`. For fonts, add `@fontsource/roboto` and `@fontsource/crimson-text` (both OFL-1.1, on the permitted list; self-hosted, so no Google Fonts request and it works offline). Record both in docs/DEPENDENCIES.md. Recommended.
+2. **You supply the logos and the font files.** Same as option 1, but the font files go in `src/assets` as PLAN section 2 describes, with no new dependencies. T-301 can reuse the same files for PDFs, which needs the raw TTFs anyway.
+3. **Build T-104 now with a plain text app name and a clearly marked empty logo slot** (an `<img>` that is added later), and finish the logo in a follow-up. The header would not meet the "supplied logos" line of Build, so T-104 would not be fully done.
+
+Recommendation: option 2 if you can send the TTFs (T-301 needs them anyway, so they are supplied once), otherwise option 1. Either way I need the logo files.
+
+Needed from you: the logo files (say which variants), and which font option you want. Nothing for T-104 has been written or committed.
+
+**Answered 2026-12-11 (logos):** the owner said the logos are in the brand manual. They are: page 3 holds the full-color logotype as vector artwork. I copied its paths unchanged (no redrawing, recoloring or scaling of parts) into `src/assets/tmu-logo-full-color.svg` (navy shield and wordmark, for white backgrounds) and `src/assets/tmu-logo-on-navy.svg` (the approved full-color variant for navy backgrounds). Both were rendered and checked by eye against the manual. They are extracted from the PDF, not the TMU master files, so replace them if you have the originals. Fonts: not answered, so I am taking the fallback in my recommendation, option 1 (`@fontsource/roboto` and `@fontsource/crimson-text`, OFL-1.1). T-301 can add raw TTFs later if it needs them.
+
+## Q-005 (T-104): The axe accessibility test needs axe-core, which is MPL-2.0
+
+T-104's Done when requires "an axe accessibility test [that] reports no serious violations on every placeholder screen". Every axe package (`axe-core`, `@axe-core/playwright`, and the wrappers `jest-axe` and `vitest-axe`) depends on `axe-core`, which is licensed MPL-2.0 (verified with `npm view`). D-001 allows MPL-2.0 for `lightningcss` and its platform packages only, so the license check would fail, and PLAN section 2 says to stop when a dependency falls outside the list. I have not added anything.
+
+Options:
+
+1. **Add `axe-core` (MPL-2.0) as a named dev-only exception, used through `vitest-axe` or directly.** MPL-2.0 is file-level copyleft: it binds only changes to axe-core's own files, which we do not make. It is a test-time tool and never enters the shipped bundle, the same reasoning as lightningcss. Production stays strict. Record it in D-001 (or a new D-004) and in docs/DEPENDENCIES.md, and name only `axe-core` and the one wrapper in the check, so another MPL package still fails.
+2. **Skip axe and write the checks by hand** (labels on every input, one h1, landmarks, names on buttons and links, focus styles, contrast math). Needs no new license, but it is not an axe test, so T-104's Done when would not be met as written, and it would miss many real violations.
+3. **Run axe from outside the dependency tree** with a pinned `pnpm dlx`, as D-002 does for firebase-tools. The tooling stays out of package.json and the check, but the test needs network on first run and the license check no longer covers it.
+
+Recommendation: option 1. It is the smallest exception, it is build-time only, and it is the only way to meet the Done when as written. This needs your approval as an entry in docs/DECISIONS.md, since it deviates from D-001 and PLAN section 2.
+
+Needed from you: which option. Once answered I will build the rest of T-104 (layout, navigation, user menu, theme tokens, fonts, logos, 375 px layout, contrast test, screenshots). Nothing for T-104 has been committed; the two logo files are in `src/assets`, uncommitted.
+
+**Answered 2026-12-11:** option 1, recorded as D-004 in docs/DECISIONS.md. `axe-core` is allowed for dev only, used directly with no wrapper.

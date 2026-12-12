@@ -111,6 +111,7 @@ describe('App', () => {
     render(<App />);
     emit({ status: 'ready', user: { email: 'e@example.com', role: 'editor' } });
     expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: /account menu/i }));
     expect(screen.getByText('e@example.com')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(data.signOutUser).toHaveBeenCalled();

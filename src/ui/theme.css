@@ -1,0 +1,325 @@
+/* Brand theme (TMU brand manual): Navy #0C2340, Gold #DAAA00, Roboto and Crimson Text.
+   Gold is an accent only (borders, rings, fills behind navy text); it is never text on white.
+   theme.test.ts fails if any text colour misses 4.5:1 against its background. A rule that sets a
+   text colour for a dark parent says so with an `on: <token>` marker so the test can check it. */
+
+:root {
+  --navy: #0c2340;
+  --gold: #daaa00;
+  --white: #ffffff;
+  --ink: #1a2433;
+  --muted: #4a5568;
+  --neutral-50: #f4f5f7;
+  --neutral-200: #dfe3e8;
+  --neutral-400: #8a94a3;
+
+  --font-ui: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: 'Crimson Text', Georgia, 'Times New Roman', serif;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --radius: 6px;
+  --content-width: 72rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--neutral-50);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0 0 var(--space-3);
+  font-size: 2.25rem;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--navy);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.app-header :focus-visible,
+.skip-link:focus-visible {
+  outline-color: var(--gold);
+}
+
+/* Buttons and fields */
+
+.button,
+button {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.button:disabled,
+button:disabled {
+  background: var(--muted);
+  border-color: var(--muted);
+  cursor: not-allowed;
+}
+
+input {
+  min-height: 2.75rem;
+  width: 100%;
+  max-width: 24rem;
+  padding: var(--space-2);
+  border: 2px solid var(--muted);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+label {
+  font-weight: 500;
+}
+
+/* Header */
+
+.app-header {
+  background: var(--navy);
+  color: var(--white);
+  border-bottom: 4px solid var(--gold);
+}
+
+.app-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+}
+
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none;
+  color: var(--white); /* on: navy */
+}
+
+.app-header__title {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.logo {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+}
+
+/* Navigation */
+
+.app-nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--neutral-200);
+}
+
+.app-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--space-2);
+  list-style: none;
+}
+
+.app-nav a {
+  display: block;
+  padding: var(--space-3) var(--space-2) calc(var(--space-3) - 4px);
+  border-bottom: 4px solid transparent;
+  color: var(--navy);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  border-bottom-color: var(--neutral-400);
+}
+
+.app-nav a[aria-current='page'] {
+  border-bottom-color: var(--gold);
+  font-weight: 700;
+}
+
+/* Main */
+
+.app-main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3) var(--space-5);
+}
+
+.app-main:focus {
+  outline: none;
+}
+
+/* Skip link */
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--navy);
+  color: var(--white);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* User menu */
+
+.user-menu {
+  position: relative;
+}
+
+.user-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: transparent;
+  border-color: var(--white);
+  color: var(--white); /* on: navy */
+}
+
+.user-menu__initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.user-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: 5;
+  min-width: 15rem;
+  max-width: calc(100vw - 2rem);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-200);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 6px 20px rgb(12 35 64 / 25%);
+}
+
+.user-menu__email {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.user-menu__role {
+  margin: 0 0 var(--space-3);
+  color: var(--muted);
+}
+
+/* Sign-in and no-access */
+
+.auth-card {
+  max-width: 28rem;
+  margin: var(--space-5) auto;
+  padding: var(--space-4);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.auth-card .logo {
+  margin-bottom: var(--space-3);
+}
+
+[role='alert'] {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--navy);
+  background: var(--neutral-50);
+}
+
+/* Phone widths */
+
+@media (max-width: 30rem) {
+  h1 {
+    font-size: 1.875rem;
+  }
+
+  .app-header__title {
+    display: none;
+  }
+
+  .app-nav a {
+    padding: var(--space-2);
+    padding-bottom: calc(var(--space-2) - 4px);
+  }
+
+  .user-menu__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .auth-card {
+    margin: var(--space-3);
+  }
+}

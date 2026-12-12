@@ -28,6 +28,8 @@ beforeAll(async () => {
     projectId: 'tmuorchestra',
     firestore: { rules: readFileSync('firestore.rules', 'utf8') },
   });
+  // Each file starts empty, so results do not depend on which file ran first.
+  await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (context) => {
     const db = context.firestore();
     await setDoc(doc(db, 'users/admin@example.com'), { email: 'admin@example.com', role: 'admin' });
