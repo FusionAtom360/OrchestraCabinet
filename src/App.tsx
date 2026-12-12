@@ -1,5 +1,6 @@
 import {
   AppShell,
+  HistoryScreen,
   NoAccessScreen,
   PlaceholderScreen,
   SignInScreen,
@@ -22,7 +23,11 @@ export function App() {
     case 'ready':
       return (
         <AppShell user={session.user} route={route}>
-          <PlaceholderScreen route={route} user={session.user} />
+          {route.path === '/history' ? (
+            <HistoryScreen />
+          ) : (
+            <PlaceholderScreen route={route} user={session.user} />
+          )}
         </AppShell>
       );
   }

@@ -1,4 +1,5 @@
 export { AppShell } from './AppShell';
+export { HistoryScreen } from './HistoryScreen';
 export { NoAccessScreen } from './NoAccessScreen';
 export { PlaceholderScreen } from './PlaceholderScreen';
 export { SignInScreen } from './SignInScreen';

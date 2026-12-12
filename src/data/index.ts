@@ -3,3 +3,12 @@ export { signInWithEmail, signInWithGoogle, signOutUser, subscribeSession } from
 export { isConfigured } from './firebase';
 export type { SessionState } from './session';
 export { isSourceOfTruth, writeWithHistory } from './history';
+export {
+  HISTORY_PAGE_SIZE,
+  listHistory,
+  revertEntry,
+  type HistoryCursor,
+  type HistoryFilter,
+  type HistoryPage,
+  type HistoryRow,
+} from './historyLog';

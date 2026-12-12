@@ -20,6 +20,9 @@ vi.mock('../data', () => ({
   signInWithGoogle: vi.fn(),
   signOutUser: vi.fn(),
   isConfigured: true,
+  listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
+  revertEntry: vi.fn(),
+  HISTORY_PAGE_SIZE: 50,
 }));
 
 // jsdom has no layout, so colour contrast is checked in the browser test (tests/e2e/shell.spec.ts)

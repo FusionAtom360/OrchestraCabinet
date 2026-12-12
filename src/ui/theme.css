@@ -102,7 +102,8 @@ button:disabled {
   cursor: not-allowed;
 }
 
-input {
+input,
+select {
   min-height: 2.75rem;
   width: 100%;
   max-width: 24rem;
@@ -322,4 +323,56 @@ label {
   .auth-card {
     margin: var(--space-3);
   }
+}
+
+/* History screen */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.history-filters label {
+  display: block;
+}
+
+.history-list {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.history-entry {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--neutral-400);
+  border-radius: var(--radius);
+  background: var(--white);
+  overflow-x: auto;
+}
+
+.history-diff {
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+}
+
+.history-diff th,
+.history-diff td {
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  text-align: left;
+  vertical-align: top;
 }

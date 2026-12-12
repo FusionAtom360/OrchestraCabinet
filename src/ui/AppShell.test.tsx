@@ -20,6 +20,9 @@ vi.mock('../data', () => ({
   signInWithGoogle: vi.fn(),
   signOutUser: data.signOutUser,
   isConfigured: true,
+  listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
+  revertEntry: vi.fn(),
+  HISTORY_PAGE_SIZE: 50,
 }));
 
 const editor: SessionState = { status: 'ready', user: { email: 'e@example.com', role: 'editor' } };

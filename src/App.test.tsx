@@ -24,6 +24,9 @@ vi.mock('./data', async () => {
     signInWithEmail: data.signInWithEmail,
     signInWithGoogle: data.signInWithGoogle,
     signOutUser: data.signOutUser,
+    listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
+    revertEntry: vi.fn(),
+    HISTORY_PAGE_SIZE: 50,
     get isConfigured() {
       return data.isConfigured;
     },
