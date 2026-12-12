@@ -31,22 +31,19 @@ export function UserMenu({ user }: { user: AppUser }) {
       <button
         type="button"
         ref={button}
-        className="user-menu__button"
+        className="user-menu__button app-side__user"
         aria-expanded={open}
         aria-controls="user-menu-panel"
         onClick={() => setOpen((o) => !o)}
       >
-        <span aria-hidden="true" className="user-menu__initial">
-          {user.email.charAt(0).toUpperCase()}
+        <span className="visually-hidden">Account menu: </span>
+        <span className="user-menu__email">{user.email}</span>
+        <span className="user-menu__role" data-role>
+          {user.role === 'admin' ? 'Admin' : 'Editor'}
         </span>
-        <span className="user-menu__label">Account menu</span>
       </button>
       {open && (
         <div id="user-menu-panel" className="user-menu__panel">
-          <p className="user-menu__email">{user.email}</p>
-          <p className="user-menu__role" data-role>
-            {user.role === 'admin' ? 'Admin' : 'Editor'}
-          </p>
           <button type="button" className="button" onClick={() => void signOutUser()}>
             Sign out
           </button>

@@ -20,6 +20,22 @@ export const ROUTES: readonly Route[] = [
   { path: '/admin', label: 'Admin', description: 'Manage who can sign in.', adminOnly: true },
 ];
 
+export interface NavGroup {
+  /** Small uppercase label; groups holding one link carry none, the link is its own heading. */
+  label?: string;
+  paths: readonly string[];
+}
+
+/** The sidebar order. Every route appears in exactly one group (AppShell.test.tsx checks it). */
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { paths: ['/'] },
+  { label: 'Source of truth', paths: ['/people', '/library', '/concerts'] },
+  { label: 'Outputs', paths: ['/generators'] },
+  { paths: ['/sign-ups'] },
+  { paths: ['/history'] },
+  { paths: ['/admin'] },
+];
+
 /** Maps `location.hash` (for example "#/people") to a route; unknown addresses go Home. */
 export function routeFromHash(hash: string): Route {
   const path = hash.replace(/^#/, '') || '/';

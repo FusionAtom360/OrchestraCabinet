@@ -75,6 +75,17 @@ describe('theme.css', () => {
     expect(findContrastViolations(css)).toEqual([]);
   });
 
+  it('uses the mockup shell: a 232 px navy sidebar and an off-white page', () => {
+    expect(tokens(css).get('--page')).toBe('#F6F5F1');
+    expect(css).toMatch(/--sidebar-width:\s*232px/);
+    expect(css).toMatch(/body\s*\{[^}]*background:\s*var\(--page\)/);
+    expect(css).toMatch(/\.app-side\s*\{[^}]*background:\s*var\(--navy\)/);
+  });
+
+  it('gives sidebar items a visible gold focus ring on the navy', () => {
+    expect(css).toMatch(/\.app-side :focus-visible[^{]*\{[^}]*outline-color:\s*var\(--gold\)/);
+  });
+
   it('gives interactive elements a visible focus style', () => {
     expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:/);
   });

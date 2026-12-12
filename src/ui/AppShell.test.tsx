@@ -2,6 +2,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SessionState } from '../data';
 import { App } from '../App';
+import { ROUTES } from './routes';
 
 const data = vi.hoisted(() => ({
   emit: undefined as undefined | ((state: SessionState) => void),
@@ -61,6 +62,37 @@ describe('app shell', () => {
     ]);
   });
 
+  it('groups the navigation and lists every route exactly once', () => {
+    signedIn(admin);
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const source = within(nav).getByRole('list', { name: 'Source of truth' });
+    expect(
+      within(source)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['People', 'Library', 'Concerts']);
+    const outputs = within(nav).getByRole('list', { name: 'Outputs' });
+    expect(
+      within(outputs)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Generators']);
+    const hrefs = within(nav)
+      .getAllByRole('link')
+      .map((l) => l.getAttribute('href'));
+    expect(hrefs).toEqual(ROUTES.map((r) => `#${r.path}`));
+    expect(new Set(hrefs).size).toBe(ROUTES.length);
+  });
+
+  it('puts the logo, the title and the signed-in user and role in the sidebar', () => {
+    signedIn(admin);
+    const side = screen.getByRole('banner');
+    expect(within(side).getByText('Orchestra Cabinet')).toBeVisible();
+    const who = within(side).getByRole('button', { name: /account menu/i });
+    expect(who).toHaveTextContent('a@example.com');
+    expect(who).toHaveTextContent('Admin');
+  });
+
   it('hides Admin from an editor', () => {
     signedIn(editor);
     expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
@@ -100,7 +132,7 @@ describe('app shell', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('e@example.com')).toBeVisible();
+    expect(button).toHaveTextContent('e@example.com');
     expect(screen.getByText(/editor/i, { selector: '[data-role]' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(data.signOutUser).toHaveBeenCalled();
