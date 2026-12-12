@@ -1,1 +1,2 @@
 - T-001 2026-12-11 (3eaa1df) Project skeleton: Vite, React, strict TS, pnpm, eslint, prettier, vitest, MIT LICENSE.
+- T-002 2026-12-11 Guardrail files: CLAUDE.md, QUESTIONS.md and DECISIONS.md added; the command files already matched PLAN section 3; test src/guardrails.test.ts enforces exact match.
