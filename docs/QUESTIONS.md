@@ -136,3 +136,17 @@ Whatever you choose, T-150 still adds the rule, the rules tests, and the "your e
 Needed from you: which option, and, as T-150's owner step, whether the Firebase console let you turn off open Email/Password sign-up. Record your answer in docs/DECISIONS.md. Nothing for T-150 has been written or committed.
 
 **Answered 2026-12-11:** option 1 (Google sign-in only), recorded as D-007 in docs/DECISIONS.md.
+
+## Q-008 (T-152): How do template files up to 1 MB fit inside history entries?
+
+The spec stores template files under 1 MB in Firestore. Today the file sits in the template record as `fileBase64` (`src/core/schemas.ts:119`), and `writeWithHistory` copies the whole record into the history entry as both `previous` and `next` (`src/data/history.ts:60-70`). Base64 adds a third, so a 500 KB .docx is about 667 KB in the record and about 1.33 MB in the history entry, over Firestore's 1 MiB document limit. Any file above roughly 370 KB cannot be saved or updated. Each edit also stores two extra copies against the 1 GiB Spark cap. The seeded 267 KB label fits only because it is small. I have changed no code.
+
+Options:
+
+1. **History omits the file; a new `version` is a new record.** The history entry keeps a content hash and size in place of `fileBase64`. A template file is never edited in place, so replacing the file creates a new record, and "revert" means "use the earlier version". Cost: the History screen's Revert cannot restore file bytes from history, so reverting a file change works differently from every other collection. The 1 MB limit still applies to the record, which stays under 1 MiB.
+2. **Store each file in its own document, `templates/{id}/files/{version}`.** The template record keeps the name, version, size and hash; the file document holds the base64. The file document is written through `writeWithHistory` too, but its history entry would still hold the file twice, so history for file documents must store hash and size only (the file document is immutable once written, so nothing is lost, and revert re-points the template record at the earlier file version). Record and history entries stay small, revert is exact (an earlier version's bytes are still there), and the 1 MB limit holds. Cost: more moving parts (a subcollection, rules and schema for it, a two-document read to load a template) and old file versions accumulate unless an admin deletes them.
+3. **Cap template files at about 300 KB and record a deviation from the spec.** Smallest change: a size check before any write with a plain message. Cost: a deviation from the spec (needs a DECISIONS entry), and a name tag or program .docx with images may exceed 300 KB.
+
+Recommendation: option 2, because it keeps revert exact and keeps the spec's 1 MB limit. Under option 2 the limit I would enforce is 700 KB of file bytes (about 933 KB of base64, under the 1 MiB document limit with room for fields), refused with a plain message such as "This file is too large. Template files must be under 700 KB." before any write. Say if you want a different limit, since the spec says "under 1 MB" and base64 of 1 MB would not fit one document.
+
+Needed from you: which option, and the file size limit if not 700 KB. Nothing for T-152 has been written or committed.
