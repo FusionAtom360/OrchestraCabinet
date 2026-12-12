@@ -17,3 +17,9 @@ Approved by the owner on 2026-12-11 (answer to Q-002, option 2). Narrows the sco
 - `firebase-tools` is not in package.json. `pnpm test:rules` runs it as `pnpm dlx firebase-tools@15.39.0`. It is a build-time tool that is never bundled or deployed, so the license check does not cover its own dependency tree (17 packages were outside the list).
 - `firebase` and `@firebase/rules-unit-testing` are normal dev dependencies and pass the license check.
 - Raising the pinned firebase-tools version is a deliberate edit to the `test:rules` script. T-005's CI uses the same command.
+
+## D-003 Firestore location is nam5 (G-2)
+
+Reported by the owner on 2026-12-11 at gate G-2. The Firestore database for `tmuorchestra` was created in `nam5` (US multi-region). The location is permanent and cannot be changed later. No deviation from the spec.
+
+- Deploy service account roles confirmed working in CI run 48929728512: Service Usage Consumer and Firebase Rules Admin, plus Hosting and index access. The secret is the repository secret `FIREBASE_SERVICE_ACCOUNT_TMUORCHESTRA`.
