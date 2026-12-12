@@ -16,7 +16,6 @@ vi.mock('../data', () => ({
       data.emit = undefined;
     };
   },
-  signInWithEmail: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOutUser: data.signOutUser,
   isConfigured: true,

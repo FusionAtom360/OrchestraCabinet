@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { allowlist, createAccount, signIn } from './helpers';
+import { allowlist, signIn } from './helpers';
 
 const FIRESTORE = 'http://127.0.0.1:8080/v1/projects/tmuorchestra/databases/(default)/documents';
 const OWNER = { 'content-type': 'application/json', authorization: 'Bearer owner' };
@@ -20,7 +20,6 @@ async function onlyAdmin(keep: string) {
 
 test.describe('user management', () => {
   test.beforeAll(async () => {
-    for (const email of [ADMIN, NEW_EDITOR, EDITOR]) await createAccount(email);
     await allowlist(ADMIN, 'admin');
     await allowlist(EDITOR, 'editor');
   });

@@ -12,7 +12,9 @@ import { addUserTo, changeRoleTo, listUsersFrom, removeUserFrom } from '../../sr
 let env: RulesTestEnvironment;
 
 const as = (email: string) =>
-  env.authenticatedContext(`uid-${email}`, { email }).firestore() as unknown as Firestore;
+  env
+    .authenticatedContext(`uid-${email}`, { email, email_verified: true })
+    .firestore() as unknown as Firestore;
 
 beforeAll(async () => {
   env = await initializeTestEnvironment({

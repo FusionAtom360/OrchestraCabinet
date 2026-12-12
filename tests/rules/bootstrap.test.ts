@@ -27,7 +27,7 @@ describe('bootstrap-admin write', () => {
   it('creates the first admin, who can then sign in and read the allowlist', async () => {
     await writeFirstAdmin('first@example.com', options);
     const db = env
-      .authenticatedContext('uid-first', { email: 'first@example.com' })
+      .authenticatedContext('uid-first', { email: 'first@example.com', email_verified: true })
       .firestore() as unknown as Firestore;
     const snap = await getDoc(doc(db, 'users/first@example.com'));
     expect(snap.data()).toEqual({ email: 'first@example.com', role: 'admin' });

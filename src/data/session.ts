@@ -3,6 +3,7 @@ import { userSchema, type AppUser } from '../core';
 export type SessionState =
   | { status: 'loading' }
   | { status: 'signedOut' }
+  | { status: 'unverified'; email: string }
   | { status: 'denied'; email: string }
   | { status: 'error'; email: string }
   | { status: 'ready'; user: AppUser };
@@ -11,10 +12,12 @@ export type SessionState =
 // allowlist, being refused by the rules and a malformed record all mean "denied".
 export async function resolveSession(
   email: string | null,
+  emailVerified: boolean,
   readUser: (email: string) => Promise<unknown>,
 ): Promise<SessionState> {
   if (email === null) return { status: 'signedOut' };
   const key = email.toLowerCase();
+  if (!emailVerified) return { status: 'unverified', email: key };
   try {
     const data = await readUser(key);
     const parsed = userSchema.safeParse(data);

@@ -16,7 +16,6 @@ vi.mock('../data', () => ({
       data.emit = undefined;
     };
   },
-  signInWithEmail: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOutUser: vi.fn(),
   isConfigured: true,
@@ -79,6 +78,7 @@ describe('axe: no serious violations', () => {
 
   it.each([
     ['sign-in', { status: 'signedOut' } as SessionState],
+    ['unverified', { status: 'unverified', email: 'x@example.com' } as SessionState],
     ['no-access', { status: 'denied', email: 'x@example.com' } as SessionState],
     ['error', { status: 'error', email: 'x@example.com' } as SessionState],
   ])('on the %s screen', async (_name, state) => {

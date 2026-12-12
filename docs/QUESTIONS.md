@@ -118,3 +118,21 @@ Also decided without needing your input, for your information: the last-admin gu
 Needed from you: which option (and the guard approach, if you object). Nothing for T-106 has been written or committed.
 
 **Answered 2026-12-11:** option 1. `pnpm bootstrap-admin` runs under the pinned firebase-tools and uses its own login code, so no OAuth client value is stored in the repository. The last-admin guard is as proposed.
+
+## Q-007 (T-150): How does an Email/Password cabinet member get a verified account?
+
+T-150 makes the rules require `email_verified == true`. Google sign-in always returns a verified email, so Google users are unaffected. An Email/Password account is verified only after the person proves they own the address. The UI has no sign-up form (T-102), so today there is no way to create such an account from the app, and no way to verify one. Without an answer, any cabinet member who is meant to use a password would be locked out after T-150. I have changed no code.
+
+Options:
+
+1. **Google sign-in only.** Remove the email and password form from the sign-in screen. Every cabinet member uses a Google account (any address works, including non-Gmail addresses linked to Google). Nothing to verify, no password to lose, and the open Email/Password sign-up hole closes completely if you also disable the provider in the console. Smallest change. Cost: a member with no Google account for their address cannot sign in.
+2. **Keep the password form and add a "Send me a verification link" step on the sign-in screen.** A person enters their allowlisted address and a new password, the app creates the account and sends Firebase's verification email, and the screen says "Check your email, then sign in again". Works without Google. Cost: it re-opens public account creation in the UI. The rules still stop anyone who cannot verify the address, but the sign-up endpoint stays open and the screen needs more states and tests.
+3. **Admin-created accounts with a password-reset email.** The Admin screen's "add user" step (or `bootstrap-admin`) also asks Firebase to send the new member a password-reset email. Setting a password through that link verifies the address. Nobody can self-register. Cost: the client SDK cannot create another user's account without signing in as them, so this needs the Admin SDK or REST calls with owner credentials, which is not available to a browser app on Spark with no Cloud Functions. Not workable without a server, so I do not recommend it.
+
+Recommendation: option 1. It is the only option that needs no server, keeps the sign-in screen simple for non-technical members, and lets you switch off Email/Password sign-up in the console. Under option 1, T-150 would also remove the password form and its e2e coverage, which the existing sign-in Playwright tests use; I would move those tests to the Auth emulator's Google flow or keep the form behind a test-only path, and say which before writing code. If some members truly have no Google account, choose option 2.
+
+Whatever you choose, T-150 still adds the rule, the rules tests, and the "your email is not verified" message in the existing denied style.
+
+Needed from you: which option, and, as T-150's owner step, whether the Firebase console let you turn off open Email/Password sign-up. Record your answer in docs/DECISIONS.md. Nothing for T-150 has been written or committed.
+
+**Answered 2026-12-11:** option 1 (Google sign-in only), recorded as D-007 in docs/DECISIONS.md.

@@ -41,3 +41,18 @@ Approved by the owner on 2026-12-11. Deviates from PLAN T-107 ("fixtures from yo
 - Removal at go-live: delete `fixtures/dummy/` and the seed files listed in its README. Production is never seeded, so nothing live needs deleting.
 - G-3 is waived for fixtures only. It is still required before any real data is used: T-202's import check ("importing the G-3 `Orchestra_List.xlsx` fixture") and G-5 need the real files.
 
+
+## D-006 Gate G-4 passed (after T-106)
+
+Reported by the owner on 2026-12-11 and recorded here during the Phase 1 review (finding H-1). The owner ran the G-4 steps after T-106 and everything worked as expected. No problems were reported. The owner's own words are the only evidence; no log or screenshot is in the repository.
+
+- Not re-run after the later Phase 1 changes. T-150 (verified-email rules) changes who can sign in, so the first sign-in after T-150 goes live is checked by T-150's own Playwright test and by the owner signing in once; any surprise is reported then.
+
+## D-007 Cabinet members sign in with Google only (T-150)
+
+Answer to Q-007, given by the owner on 2026-12-11: option 1, "Google sign-in only". Deviates from T-102, which offered Email/Password as well.
+
+- The rules require `request.auth.token.email_verified == true` for every allowlist, admin and source-of-truth check. Google sign-in is always verified.
+- The email and password form is removed from the sign-in screen. There is no sign-up or verification step in the app.
+- A signed-in account whose email is not verified (only possible through an Email/Password account made outside the app) sees a message that says so and offers "Sign out". It never reaches the home screen.
+- Owner step: in the Firebase console, turn off the Email/Password provider (or open sign-up) and report whether the console allowed it. Until then the rules are what protect the allowlist.

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
-import { allowlist, createAccount, signIn } from './helpers';
+import { allowlist, signIn } from './helpers';
 
 const axeSource = readFileSync(
   createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
@@ -40,7 +40,6 @@ const sizes = [
 
 test.describe('app shell', () => {
   test.beforeAll(async () => {
-    await createAccount('shell-admin@example.com');
     await allowlist('shell-admin@example.com', 'admin');
   });
 
@@ -103,7 +102,6 @@ test.describe('app shell', () => {
   });
 
   test('an editor does not see Admin in the navigation', async ({ page }) => {
-    await createAccount('shell-editor@example.com');
     await allowlist('shell-editor@example.com', 'editor');
     await signIn(page, 'shell-editor@example.com');
     await expect(page.getByRole('link', { name: 'History' })).toBeVisible();

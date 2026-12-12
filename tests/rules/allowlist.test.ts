@@ -50,7 +50,9 @@ afterAll(async () => {
 });
 
 const as = (email: string) =>
-  env.authenticatedContext(`uid-${email}`, { email }).firestore() as unknown as Firestore;
+  env
+    .authenticatedContext(`uid-${email}`, { email, email_verified: true })
+    .firestore() as unknown as Firestore;
 
 describe('a signed-in user who is not on the allowlist', () => {
   it('is denied every read and write', async () => {
@@ -156,5 +158,53 @@ describe('a signed-out visitor', () => {
     await assertFails(getDoc(doc(db, 'people/seed')));
     await assertFails(getDoc(doc(db, 'users/admin@example.com')));
     await assertFails(setDoc(doc(db, 'people/x'), { name: 'x' }));
+  });
+});
+
+const unverified = (email: string) =>
+  env
+    .authenticatedContext(`uid-unv-${email}`, { email, email_verified: false })
+    .firestore() as unknown as Firestore;
+
+describe('an allowlisted address whose email is not verified', () => {
+  it.each(['editor@example.com', 'admin@example.com'])(
+    'is denied every read and write as %s',
+    async (email) => {
+      const db = unverified(email);
+      for (const name of COLLECTIONS) {
+        await assertFails(getDoc(doc(db, `${name}/seed`)));
+        await assertFails(setDoc(doc(db, `${name}/new`), { name: 'Nope' }));
+        await assertFails(deleteDoc(doc(db, `${name}/seed`)));
+      }
+      await assertFails(getDoc(doc(db, 'pieces/seed/parts/p1')));
+      await assertFails(getDoc(doc(db, `users/${email}`)));
+    },
+  );
+
+  it('cannot write the users collection even as an admin', async () => {
+    const db = unverified('admin@example.com');
+    await assertFails(
+      setDoc(doc(db, 'users/new@example.com'), { email: 'new@example.com', role: 'editor' }),
+    );
+    await assertFails(deleteDoc(doc(db, 'users/editor@example.com')));
+  });
+
+  it('cannot write through the history path either', async () => {
+    const db = unverified('editor@example.com');
+    await assertFails(
+      writeWithHistoryTo(db, 'editor@example.com', 'people', 'unv', { name: 'Nope' }),
+    );
+  });
+
+  it('is admitted once the same address is verified', async () => {
+    await assertSucceeds(getDoc(doc(as('editor@example.com'), 'people/seed')));
+    await assertSucceeds(getDoc(doc(as('admin@example.com'), 'users/editor@example.com')));
+  });
+
+  it('is denied when the token has no email_verified claim', async () => {
+    const db = env
+      .authenticatedContext('uid-noclaim', { email: 'editor@example.com' })
+      .firestore() as unknown as Firestore;
+    await assertFails(getDoc(doc(db, 'people/seed')));
   });
 });

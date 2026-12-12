@@ -27,7 +27,7 @@ it('loads the placeholder fixtures into the local emulators', { timeout: 300_000
     await createDevAdminAccount();
     console.log(
       `\nSeeded placeholder data into the LOCAL emulator: ${written} records written, ${skipped} already there.\n` +
-        `Sign in at the dev site with ${DEV_ADMIN.email} / ${DEV_ADMIN.password}.\n`,
+        `At the dev site choose Sign in with Google, then Add new account, and enter ${DEV_ADMIN.email}.\n`,
     );
   } finally {
     await env.cleanup();

@@ -14,7 +14,11 @@ service cloud.firestore {
     }
 
     function signedIn() {
-      return request.auth != null && request.auth.token.email != null;
+      // Google always reports a verified email. An Email/Password account made by anyone who
+      // holds the public API key is unverified, so it can never take an allowlisted identity.
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
     }
 
     function isAllowed() {

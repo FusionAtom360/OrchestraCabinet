@@ -1,11 +1,6 @@
 const GENERIC = 'We could not sign you in. Please try again.';
 
 const MESSAGES: Record<string, string | null> = {
-  'auth/invalid-credential': 'That email or password is not right. Please try again.',
-  'auth/wrong-password': 'That email or password is not right. Please try again.',
-  'auth/user-not-found': 'That email or password is not right. Please try again.',
-  'auth/invalid-email': 'Please enter a valid email address.',
-  'auth/missing-password': 'Please enter your password.',
   'auth/too-many-requests': 'Too many attempts. Please wait a few minutes and try again.',
   'auth/network-request-failed': 'Check your internet connection and try again.',
   'auth/popup-blocked':

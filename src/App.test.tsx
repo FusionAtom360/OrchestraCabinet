@@ -5,7 +5,6 @@ import { App } from './App';
 
 const data = vi.hoisted(() => ({
   emit: undefined as undefined | ((state: SessionState) => void),
-  signInWithEmail: vi.fn(),
   signInWithGoogle: vi.fn(),
   signOutUser: vi.fn(),
   isConfigured: true,
@@ -21,7 +20,6 @@ vi.mock('./data', async () => {
         data.emit = undefined;
       };
     },
-    signInWithEmail: data.signInWithEmail,
     signInWithGoogle: data.signInWithGoogle,
     signOutUser: data.signOutUser,
     listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
@@ -39,7 +37,6 @@ function emit(state: SessionState) {
 
 beforeEach(() => {
   data.isConfigured = true;
-  data.signInWithEmail.mockReset();
   data.signInWithGoogle.mockReset();
   data.signOutUser.mockReset();
 });
@@ -50,34 +47,21 @@ describe('App', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/loading/i);
   });
 
-  it('shows the sign-in screen with labelled fields when signed out', () => {
+  it('shows the sign-in screen with Google as the only way in', () => {
     render(<App />);
     emit({ status: 'signedOut' });
     expect(screen.getByRole('heading', { level: 1, name: 'TMU Orchestra Cabinet' })).toBeVisible();
-    expect(screen.getByLabelText('Email')).toBeVisible();
-    expect(screen.getByLabelText('Password')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
-  });
-
-  it('signs in with email and password', async () => {
-    data.signInWithEmail.mockResolvedValue(undefined);
-    render(<App />);
-    emit({ status: 'signedOut' });
-    await userEvent.type(screen.getByLabelText('Email'), 'a@example.com');
-    await userEvent.type(screen.getByLabelText('Password'), 'secret12');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(data.signInWithEmail).toHaveBeenCalledWith('a@example.com', 'secret12');
+    expect(screen.queryByLabelText('Email')).toBeNull();
+    expect(screen.queryByLabelText('Password')).toBeNull();
   });
 
   it('shows a plain message when sign-in fails', async () => {
-    data.signInWithEmail.mockRejectedValue({ code: 'auth/invalid-credential' });
+    data.signInWithGoogle.mockRejectedValue({ code: 'auth/popup-blocked' });
     render(<App />);
     emit({ status: 'signedOut' });
-    await userEvent.type(screen.getByLabelText('Email'), 'a@example.com');
-    await userEvent.type(screen.getByLabelText('Password'), 'wrong');
-    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/email or password is not right/i);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/pop-up/i);
   });
 
   it('signs in with Google', async () => {
@@ -100,6 +84,17 @@ describe('App', () => {
     emit({ status: 'denied', email: 'x@example.com' });
     expect(screen.getByRole('alert')).toHaveTextContent('x@example.com');
     expect(screen.getByRole('alert')).toHaveTextContent(/ask an admin/i);
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(data.signOutUser).toHaveBeenCalled();
+  });
+
+  it('tells an account with an unverified email so, and never shows the home screen', async () => {
+    render(<App />);
+    emit({ status: 'unverified', email: 'x@example.com' });
+    expect(screen.getByRole('alert')).toHaveTextContent('x@example.com');
+    expect(screen.getByRole('alert')).toHaveTextContent(/not verified/i);
+    expect(screen.getByRole('alert')).toHaveTextContent(/sign in with google/i);
+    expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(data.signOutUser).toHaveBeenCalled();
   });

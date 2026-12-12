@@ -1,10 +1,4 @@
-import {
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-} from 'firebase/auth';
+import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { getAuthInstance, getDb } from './firebase';
 import { resolveSession, type SessionState } from './session';
@@ -21,18 +15,16 @@ export function subscribeSession(onChange: (state: SessionState) => void): () =>
   return onAuthStateChanged(getAuthInstance(), (user) => {
     const ticket = ++latest;
     if (user) onChange({ status: 'loading' });
-    void resolveSession(user?.email ?? null, readAllowlistEntry).then((state) => {
-      if (ticket === latest) onChange(state);
-    });
+    void resolveSession(user?.email ?? null, user?.emailVerified ?? false, readAllowlistEntry).then(
+      (state) => {
+        if (ticket === latest) onChange(state);
+      },
+    );
   });
 }
 
 export async function signInWithGoogle(): Promise<void> {
   await signInWithPopup(getAuthInstance(), new GoogleAuthProvider());
-}
-
-export async function signInWithEmail(email: string, password: string): Promise<void> {
-  await signInWithEmailAndPassword(getAuthInstance(), email.trim(), password);
 }
 
 export async function signOutUser(): Promise<void> {

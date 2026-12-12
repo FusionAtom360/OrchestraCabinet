@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { allowlist, createAccount, signIn } from './helpers';
+import { allowlist, signIn } from './helpers';
 
 const FIRESTORE = 'http://127.0.0.1:8080/v1/projects/tmuorchestra/databases/(default)/documents';
 const OWNER = { 'content-type': 'application/json', authorization: 'Bearer owner' };
@@ -20,7 +20,6 @@ async function put(path: string, body: object) {
 
 test.describe('history screen', () => {
   test.beforeAll(async () => {
-    await createAccount(EMAIL);
     await allowlist(EMAIL, 'editor');
     await put('people/e2e-ann', person('Anna Lee'));
     await put('history/e2e-h1', {

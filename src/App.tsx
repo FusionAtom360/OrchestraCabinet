@@ -17,6 +17,8 @@ export function App() {
       return <p role="status">Loading…</p>;
     case 'signedOut':
       return <SignInScreen />;
+    case 'unverified':
+      return <NoAccessScreen email={session.email} failed={false} unverified />;
     case 'denied':
       return <NoAccessScreen email={session.email} failed={false} />;
     case 'error':
