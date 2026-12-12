@@ -6,7 +6,17 @@ const OWNER = { 'content-type': 'application/json', authorization: 'Bearer owner
 const EMAIL = 'history-editor@example.com';
 
 const str = (stringValue: string) => ({ stringValue });
-const person = (displayName: string) => ({ fields: { displayName: str(displayName) } });
+// A whole valid person: reverting writes the old version back through the shape rules (T-155).
+const person = (displayName: string) => ({
+  fields: {
+    firstName: str('Anna'),
+    lastName: str('Lee'),
+    displayName: str(displayName),
+    status: str('student'),
+    primaryInstrument: str('Violin'),
+    active: { booleanValue: true },
+  },
+});
 
 // The emulator's "owner" token bypasses the rules, as the Admin SDK would.
 async function put(path: string, body: object) {

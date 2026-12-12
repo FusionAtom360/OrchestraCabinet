@@ -17,6 +17,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { writeWithHistoryTo } from '../../src/data/history';
+import { person, validFor } from './records';
 
 let env: RulesTestEnvironment;
 
@@ -54,16 +55,16 @@ const EDITOR = 'editor@example.com';
 describe('a source-of-truth write without its history entry', () => {
   it('is denied for create, update and delete', async () => {
     const db = as(EDITOR);
-    await assertFails(setDoc(doc(db, 'people/direct'), { displayName: 'No history' }));
+    await assertFails(setDoc(doc(db, 'people/direct'), person({ displayName: 'No history' })));
     await assertFails(
       setDoc(doc(db, 'people/direct'), {
-        displayName: 'No history',
+        ...person({ displayName: 'No history' }),
         updatedBy: EDITOR,
         updatedAt: serverTimestamp(),
         lastHistoryId: 'missing',
       }),
     );
-    await writeWithHistoryTo(db, EDITOR, 'people', 'exists', { displayName: 'Real' });
+    await writeWithHistoryTo(db, EDITOR, 'people', 'exists', person({ displayName: 'Real' }));
     await assertFails(updateDoc(doc(db, 'people/exists'), { displayName: 'Sneaky' }));
     await assertFails(deleteDoc(doc(db, 'people/exists')));
   });
@@ -80,7 +81,7 @@ describe('a source-of-truth write without its history entry', () => {
       next: null,
     });
     batch.set(doc(db, 'people/mismatch'), {
-      displayName: 'Mismatch',
+      ...person({ displayName: 'Mismatch' }),
       updatedBy: EDITOR,
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-wrong',
@@ -97,10 +98,10 @@ describe('a source-of-truth write without its history entry', () => {
       editorEmail: EDITOR,
       at: serverTimestamp(),
       previous: null,
-      next: { displayName: 'Something else' },
+      next: person({ displayName: 'Something else' }),
     });
     batch.set(doc(db, 'people/lie'), {
-      displayName: 'Actual',
+      ...person({ displayName: 'Actual' }),
       updatedBy: EDITOR,
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-lie',
@@ -120,14 +121,14 @@ describe('a forged editor field', () => {
       at: serverTimestamp(),
       previous: null,
       next: {
-        displayName: 'F',
+        ...person({ displayName: 'F' }),
         updatedBy: 'other@example.com',
         updatedAt: serverTimestamp(),
         lastHistoryId: 'h-forge1',
       },
     });
     batch.set(doc(db, 'people/forge1'), {
-      displayName: 'F',
+      ...person({ displayName: 'F' }),
       updatedBy: 'other@example.com',
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-forge1',
@@ -170,14 +171,14 @@ describe('history entries', () => {
     await assertSucceeds(getDoc(doc(db, 'history/old')));
     await assertFails(updateDoc(doc(db, 'history/old'), { editorEmail: EDITOR }));
     await assertFails(deleteDoc(doc(db, 'history/old')));
-    const { historyId } = await writeWithHistoryTo(db, EDITOR, 'people', 'logged', { n: 1 });
+    const { historyId } = await writeWithHistoryTo(db, EDITOR, 'people', 'logged', person());
     await assertFails(updateDoc(doc(db, `history/${historyId}`), { editorEmail: EDITOR }));
     await assertFails(deleteDoc(doc(db, `history/${historyId}`)));
   });
 
   it('cannot be overwritten once created', async () => {
     const db = as(EDITOR);
-    const { historyId } = await writeWithHistoryTo(db, EDITOR, 'people', 'overwrite', { n: 1 });
+    const { historyId } = await writeWithHistoryTo(db, EDITOR, 'people', 'overwrite', person());
     await assertFails(
       setDoc(doc(db, `history/${historyId}`), {
         collection: 'people',
@@ -199,10 +200,16 @@ describe('history entries', () => {
 describe('writeWithHistory', () => {
   it('stores the record and its history entry, then logs the previous version on update', async () => {
     const db = as(EDITOR);
-    const first = await writeWithHistoryTo(db, EDITOR, 'people', 'p1', { displayName: 'Ann' });
+    const first = await writeWithHistoryTo(
+      db,
+      EDITOR,
+      'people',
+      'p1',
+      person({ displayName: 'Ann' }),
+    );
     const record = (await getDoc(doc(db, 'people/p1'))).data();
     expect(record).toMatchObject({
-      displayName: 'Ann',
+      ...person({ displayName: 'Ann' }),
       updatedBy: EDITOR,
       lastHistoryId: first.historyId,
     });
@@ -216,7 +223,13 @@ describe('writeWithHistory', () => {
     });
     expect(entry?.next).toMatchObject({ displayName: 'Ann', updatedBy: EDITOR });
 
-    const second = await writeWithHistoryTo(db, EDITOR, 'people', 'p1', { displayName: 'Anne' });
+    const second = await writeWithHistoryTo(
+      db,
+      EDITOR,
+      'people',
+      'p1',
+      person({ displayName: 'Anne' }),
+    );
     const entry2 = (await getDoc(doc(db, `history/${second.historyId}`))).data();
     expect(entry2?.previous).toMatchObject({ displayName: 'Ann', lastHistoryId: first.historyId });
     expect(entry2?.next).toMatchObject({ displayName: 'Anne' });
@@ -225,8 +238,14 @@ describe('writeWithHistory', () => {
 
   it('works for subcollections and logs a delete', async () => {
     const db = as(EDITOR);
-    await writeWithHistoryTo(db, EDITOR, 'pieces/pc1/parts', 'horn2', { name: 'Horn 2' });
-    await writeWithHistoryTo(db, EDITOR, 'concerts/c1/chairs', 'ch1', { label: 'Horn 3' });
+    await writeWithHistoryTo(db, EDITOR, 'pieces/pc1/parts', 'horn2', validFor('pieces/pc1/parts'));
+    await writeWithHistoryTo(
+      db,
+      EDITOR,
+      'concerts/c1/chairs',
+      'ch1',
+      validFor('concerts/c1/chairs'),
+    );
     const del = await writeWithHistoryTo(db, EDITOR, 'pieces/pc1/parts', 'horn2', null);
     expect((await getDoc(doc(db, 'pieces/pc1/parts/horn2'))).exists()).toBe(false);
     const entry = (await getDoc(doc(db, `history/${del.historyId}`))).data();

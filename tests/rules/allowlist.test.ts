@@ -7,6 +7,7 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import { writeWithHistoryTo } from '../../src/data/history';
+import { person, validFor } from './records';
 import type { Firestore } from 'firebase/firestore';
 import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
 
@@ -91,15 +92,19 @@ describe('an allowlisted editor', () => {
       // Writes must carry their history entry; tests/rules/history.test.ts covers that path.
       if (name !== 'history') {
         await assertSucceeds(
-          writeWithHistoryTo(db, 'editor@example.com', name, 'by-editor', { name: 'Edited' }),
+          writeWithHistoryTo(db, 'editor@example.com', name, 'by-editor', validFor(name)),
         );
       }
     }
     await assertSucceeds(getDoc(doc(db, 'pieces/seed/parts/p1')));
     await assertSucceeds(
-      writeWithHistoryTo(db, 'editor@example.com', 'concerts/seed/chairs', 'c2', {
-        label: 'Horn 2',
-      }),
+      writeWithHistoryTo(
+        db,
+        'editor@example.com',
+        'concerts/seed/chairs',
+        'c2',
+        validFor('concerts/seed/chairs'),
+      ),
     );
   });
 
@@ -191,9 +196,7 @@ describe('an allowlisted address whose email is not verified', () => {
 
   it('cannot write through the history path either', async () => {
     const db = unverified('editor@example.com');
-    await assertFails(
-      writeWithHistoryTo(db, 'editor@example.com', 'people', 'unv', { name: 'Nope' }),
-    );
+    await assertFails(writeWithHistoryTo(db, 'editor@example.com', 'people', 'unv', person()));
   });
 
   it('is admitted once the same address is verified', async () => {

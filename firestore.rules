@@ -116,63 +116,223 @@ service cloud.firestore {
         && describesRecordChange(id);
     }
 
+
+    // ---- Record shape (T-155) -------------------------------------------------------------
+    // Each list below mirrors a zod schema in src/core/schemas.ts; scripts/rulesShape.test.ts
+    // fails if the two drift apart. Rules check key sets and basic types only. The refinements
+    // that stay client-side are listed in docs/DECISIONS.md (D-009). A field the schema defaults
+    // (for example availableParts) is required here, because the app stores parsed output.
+    function str(d, k) {
+      return d[k] is string && d[k].size() > 0;
+    }
+    function optStr(d, k) {
+      return !(k in d) || d[k] is string;
+    }
+    function posInt(d, k) {
+      return d[k] is int && d[k] >= 1;
+    }
+    function optPosInt(d, k) {
+      return !(k in d) || posInt(d, k);
+    }
+    function optYear(d, k) {
+      return !(k in d) || (d[k] is int && d[k] >= 0 && d[k] <= 3000);
+    }
+    function optTime(d, k) {
+      return !(k in d) || d[k] is timestamp;
+    }
+
+    function editorFieldsOk(d) {
+      return d.updatedBy is string && d.updatedAt is timestamp && d.lastHistoryId is string;
+    }
+
+    function validPerson() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['firstName', 'lastName', 'displayName', 'email', 'status',
+          'primaryInstrument', 'secondaryInstrument', 'professionalDesignation', 'active',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['firstName', 'lastName', 'displayName', 'status',
+          'primaryInstrument', 'active', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'firstName') && str(d, 'lastName') && str(d, 'displayName')
+        && d.status in ['student', 'alumni', 'faculty', 'professional']
+        && str(d, 'primaryInstrument')
+        && d.active is bool
+        && optStr(d, 'email') && optStr(d, 'secondaryInstrument')
+        && optStr(d, 'professionalDesignation');
+    }
+
+    function validPiece() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'composer', 'composerBirthYear', 'composerDeathYear',
+          'arranger', 'yearComposed', 'durationSeconds', 'instrumentation', 'availableParts',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['title', 'composer', 'availableParts',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'title') && str(d, 'composer')
+        && d.availableParts is list
+        && optYear(d, 'composerBirthYear') && optYear(d, 'composerDeathYear')
+        && optYear(d, 'yearComposed')
+        && optPosInt(d, 'durationSeconds')
+        && optStr(d, 'arranger') && optStr(d, 'instrumentation');
+    }
+
+    function validPart() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'number', 'oneDriveLink', 'pageCount',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['name', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'name')
+        && optPosInt(d, 'number') && optPosInt(d, 'pageCount')
+        && (!('oneDriveLink' in d)
+          || (d.oneDriveLink is string && d.oneDriveLink.matches('^https://.+')));
+    }
+
+    function validConcert() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'semester', 'startsAt', 'venue', 'rehearsalDates',
+          'dressRehearsalDate', 'deadlines', 'programOrder', 'intermissionAfter', 'programText',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['title', 'semester', 'startsAt', 'venue', 'rehearsalDates',
+          'deadlines', 'programOrder', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'title') && str(d, 'semester') && str(d, 'venue')
+        && d.startsAt is timestamp
+        && d.rehearsalDates is list && d.deadlines is list && d.programOrder is list
+        && optTime(d, 'dressRehearsalDate')
+        && (!('intermissionAfter' in d)
+          || d.intermissionAfter == null
+          || (d.intermissionAfter is int && d.intermissionAfter >= 0))
+        && optStr(d, 'programText');
+    }
+
+    function validChair() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['label', 'section', 'personId', 'standNumber',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['label', 'section', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'label') && str(d, 'section')
+        && (!('personId' in d) || str(d, 'personId'))
+        && optPosInt(d, 'standNumber');
+    }
+
+    function validAssignment() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['concertId', 'pieceId', 'partId', 'chairId', 'copies',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['concertId', 'pieceId', 'partId', 'chairId', 'copies',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'concertId') && str(d, 'pieceId') && str(d, 'partId') && str(d, 'chairId')
+        && posInt(d, 'copies');
+    }
+
+    function validEvent() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['type', 'date', 'concertId', 'description',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['type', 'date', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && d.type in ['rehearsal', 'sectional', 'deadline', 'concert']
+        && d.date is timestamp
+        && (!('concertId' in d) || str(d, 'concertId'))
+        && optStr(d, 'description');
+    }
+
+    function validSignupSheet() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'slots', 'fields', 'opensAt', 'closesAt', 'publicLink',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['title', 'slots', 'fields', 'opensAt', 'closesAt',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'title')
+        && d.slots is list && d.fields is list
+        && d.opensAt is timestamp && d.closesAt is timestamp
+        && d.closesAt > d.opensAt
+        && optStr(d, 'publicLink');
+    }
+
+    function validStagePlan() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['concertId', 'venue', 'positions',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['concertId', 'venue', 'positions',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && str(d, 'concertId') && str(d, 'venue')
+        && d.positions is list;
+    }
+
     match /people/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('people', id);
+      allow create, update: if loggedWrite('people', id) && validPerson();
       allow delete: if loggedDelete('people', id);
     }
     match /pieces/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('pieces', id);
+      allow create, update: if loggedWrite('pieces', id) && validPiece();
       allow delete: if loggedDelete('pieces', id);
     }
     match /pieces/{pid}/parts/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('pieces/' + pid + '/parts', id);
+      allow create, update: if loggedWrite('pieces/' + pid + '/parts', id) && validPart();
       allow delete: if loggedDelete('pieces/' + pid + '/parts', id);
     }
     match /concerts/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('concerts', id);
+      allow create, update: if loggedWrite('concerts', id) && validConcert();
       allow delete: if loggedDelete('concerts', id);
     }
     match /concerts/{cid}/chairs/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('concerts/' + cid + '/chairs', id);
+      allow create, update: if loggedWrite('concerts/' + cid + '/chairs', id) && validChair();
       allow delete: if loggedDelete('concerts/' + cid + '/chairs', id);
     }
     match /concerts/{cid}/assignments/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('concerts/' + cid + '/assignments', id);
+      allow create, update: if loggedWrite('concerts/' + cid + '/assignments', id) && validAssignment();
       allow delete: if loggedDelete('concerts/' + cid + '/assignments', id);
     }
     match /events/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('events', id);
+      allow create, update: if loggedWrite('events', id) && validEvent();
       allow delete: if loggedDelete('events', id);
     }
     match /signupSheets/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('signupSheets', id);
+      allow create, update: if loggedWrite('signupSheets', id) && validSignupSheet();
       allow delete: if loggedDelete('signupSheets', id);
     }
     match /stagePlans/{id} {
       allow read: if isAllowed();
-      allow create, update: if loggedWrite('stagePlans', id);
+      allow create, update: if loggedWrite('stagePlans', id) && validStagePlan();
       allow delete: if loggedDelete('stagePlans', id);
     }
     // The record holds only the file's hash and size; the file is its own immutable document
     // (D-008), so history entries stay far below the 1 MiB document limit.
     function validTemplate(id) {
-      let data = request.resource.data;
-      return data.keys().hasOnly(
-          ['type', 'name', 'version', 'fileHash', 'fileSize', 'layout',
-           'updatedBy', 'updatedAt', 'lastHistoryId'])
-        && (!('fileHash' in data)
-          || (data.fileHash is string
-            && data.fileSize is int
-            && data.fileSize <= 716800
-            && existsAfter(/databases/$(database)/documents/templates/$(id)/files/$(data.fileHash))));
+      let d = request.resource.data;
+      return d.keys().hasOnly(['type', 'name', 'version', 'fileHash', 'fileSize', 'layout',
+          'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['type', 'name', 'version', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && d.type in ['nameTag', 'program']
+        && str(d, 'name')
+        && posInt(d, 'version')
+        && (!('layout' in d) || d.layout is map)
+        // A file and its size come together, and a template has a file or a layout.
+        && ('fileHash' in d) == ('fileSize' in d)
+        && ('fileHash' in d || 'layout' in d)
+        && (!('fileHash' in d)
+          || (d.fileHash is string
+            && d.fileHash.matches('^[0-9a-f]{64}$')
+            && d.fileSize is int
+            && d.fileSize >= 1
+            && d.fileSize <= 716800
+            && existsAfter(/databases/$(database)/documents/templates/$(id)/files/$(d.fileHash))));
     }
 
     match /templates/{id} {

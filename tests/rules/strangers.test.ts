@@ -8,6 +8,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import { doc, serverTimestamp, setDoc, writeBatch, type Firestore } from 'firebase/firestore';
 import { writeWithHistoryTo } from '../../src/data/history';
+import { person } from './records';
 import { addUserTo, changeRoleTo, removeUserFrom } from '../../src/data/users';
 
 // RULES_FILE lets a scratch copy of the rules be tried; the default is the real rules.
@@ -56,8 +57,10 @@ const signedOut = () => env.unauthenticatedContext().firestore() as unknown as F
 // one batch through writeWithHistoryTo, exactly as an editor's write would.
 function attempts(db: Firestore, email: string) {
   return {
-    create: () => writeWithHistoryTo(db, email, 'people', 'brand-new', { name: 'New' }),
-    update: () => writeWithHistoryTo(db, email, 'people', 'existing', { name: 'Changed' }),
+    create: () =>
+      writeWithHistoryTo(db, email, 'people', 'brand-new', person({ displayName: 'New' })),
+    update: () =>
+      writeWithHistoryTo(db, email, 'people', 'existing', person({ displayName: 'Changed' })),
     delete: () => writeWithHistoryTo(db, email, 'people', 'existing', null),
   };
 }
@@ -92,7 +95,12 @@ function handBuiltBatch(db: Firestore, email: string, kind: Kind, id: string) {
   const next =
     kind === 'delete'
       ? null
-      : { name: 'Batch', updatedBy: email, updatedAt: serverTimestamp(), lastHistoryId: historyId };
+      : {
+          ...person({ displayName: 'Batch' }),
+          updatedBy: email,
+          updatedAt: serverTimestamp(),
+          lastHistoryId: historyId,
+        };
   batch.set(doc(db, 'history', historyId), {
     collection: 'people',
     recordId: id,

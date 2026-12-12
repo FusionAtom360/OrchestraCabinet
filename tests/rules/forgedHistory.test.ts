@@ -9,6 +9,7 @@ import {
 import type { Firestore } from 'firebase/firestore';
 import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { writeWithHistoryTo } from '../../src/data/history';
+import { person, validFor } from './records';
 import { listHistoryFrom, revertEntryAs } from '../../src/data/historyLog';
 
 let env: RulesTestEnvironment;
@@ -81,8 +82,13 @@ describe.each(COLLECTIONS)('forged history for %s', (collection, recordId) => {
 
   it('cannot pre-create <id>_del to block a delete, and the delete still works', async () => {
     const db = as(EDITOR);
-    const fields = collection === 'templates' ? { type: 'label', name: 'T', version: 1 } : { n: 1 };
-    const written = await writeWithHistoryTo(db, EDITOR, collection, recordId, fields);
+    const written = await writeWithHistoryTo(
+      db,
+      EDITOR,
+      collection,
+      recordId,
+      validFor(collection),
+    );
     const record = (await getDoc(doc(db, collection, recordId))).data();
     await assertFails(
       setDoc(
@@ -99,9 +105,12 @@ describe('a history entry committed with its record change', () => {
   it('is denied when its next differs from the stored record', async () => {
     const db = as(EDITOR);
     const batch = writeBatch(db);
-    batch.set(doc(db, 'history/h-differs'), entry('people', 'differs', { next: { n: 2 } }));
+    batch.set(
+      doc(db, 'history/h-differs'),
+      entry('people', 'differs', { next: person({ displayName: 'Other' }) }),
+    );
     batch.set(doc(db, 'people/differs'), {
-      n: 1,
+      ...person(),
       updatedBy: EDITOR,
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-differs',
@@ -112,7 +121,7 @@ describe('a history entry committed with its record change', () => {
   it('is denied when it also adds a second entry for the same record', async () => {
     const db = as(EDITOR);
     const next = {
-      n: 1,
+      ...person(),
       updatedBy: EDITOR,
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-real',
@@ -128,7 +137,7 @@ describe('a history entry committed with its record change', () => {
   it('is denied when it names a collection or record other than the one written', async () => {
     const db = as(EDITOR);
     const next = {
-      n: 1,
+      ...person(),
       updatedBy: EDITOR,
       updatedAt: serverTimestamp(),
       lastHistoryId: 'h-elsewhere',
@@ -141,7 +150,7 @@ describe('a history entry committed with its record change', () => {
 
   it('is denied for a delete with a made-up previous or an extra entry id', async () => {
     const db = as(EDITOR);
-    const written = await writeWithHistoryTo(db, EDITOR, 'people', 'gone', { n: 1 });
+    const written = await writeWithHistoryTo(db, EDITOR, 'people', 'gone', person());
     const stored = (await getDoc(doc(db, 'people/gone'))).data();
 
     const lie = writeBatch(db);
@@ -166,7 +175,11 @@ describe('a record without a lastHistoryId', () => {
   it('cannot be written, so none exists outside the seed', async () => {
     const db = as(EDITOR);
     await assertFails(
-      setDoc(doc(db, 'people/bare'), { n: 1, updatedBy: EDITOR, updatedAt: serverTimestamp() }),
+      setDoc(doc(db, 'people/bare'), {
+        ...person(),
+        updatedBy: EDITOR,
+        updatedAt: serverTimestamp(),
+      }),
     );
     expect((await getDoc(doc(db, 'people/bare'))).exists()).toBe(false);
   });
@@ -175,7 +188,7 @@ describe('a record without a lastHistoryId', () => {
 describe('reverting a forged entry', () => {
   it('cannot happen because the forged entry cannot exist', async () => {
     const db = as(EDITOR);
-    await writeWithHistoryTo(db, EDITOR, 'people', 'victim', { displayName: 'Real' });
+    await writeWithHistoryTo(db, EDITOR, 'people', 'victim', person({ displayName: 'Real' }));
     const forged = entry('people', 'victim', {
       previous: { displayName: 'Planted' },
       next: { displayName: 'Real' },
@@ -193,8 +206,8 @@ describe('reverting a forged entry', () => {
 
   it('keeps reverting genuine creates, updates and deletes', async () => {
     const db = as(EDITOR);
-    await writeWithHistoryTo(db, EDITOR, 'people', 'rev', { displayName: 'A' });
-    await writeWithHistoryTo(db, EDITOR, 'people', 'rev', { displayName: 'B' });
+    await writeWithHistoryTo(db, EDITOR, 'people', 'rev', person({ displayName: 'A' }));
+    await writeWithHistoryTo(db, EDITOR, 'people', 'rev', person({ displayName: 'B' }));
     await writeWithHistoryTo(db, EDITOR, 'people', 'rev', null);
     const rows = (await listHistoryFrom(db, { collection: 'people' })).entries.filter(
       (e) => e.recordId === 'rev',
