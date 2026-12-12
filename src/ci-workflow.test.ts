@@ -107,3 +107,12 @@ describe('CI workflow (.github/workflows/ci.yml)', () => {
     });
   });
 });
+
+describe('fresh install in CI', () => {
+  it('declares every dependency build script as allowed or denied, so pnpm install does not fail', () => {
+    const config = read('pnpm-workspace.yaml');
+    expect(config).toMatch(/^allowBuilds:/m);
+    expect(config).toMatch(/'@firebase\/util': false/);
+    expect(config).toMatch(/protobufjs: false/);
+  });
+});
