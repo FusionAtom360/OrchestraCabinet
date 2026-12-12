@@ -171,3 +171,5 @@ Options:
 Recommendation: option 2, because it keeps the redundancy and still shows the tests catch a regression in the layered check. Option 1 is acceptable if you would rather not add the batch test.
 
 Needed from you: which option. Nothing for T-153 has been committed; the new tests are in the working tree (`tests/rules/strangers.test.ts`, `src/data/history.test.ts`).
+
+**Answered 2026-12-12:** option 2 (prove the bite with a hand-built batch and all three `isAllowed()` checks removed together).
