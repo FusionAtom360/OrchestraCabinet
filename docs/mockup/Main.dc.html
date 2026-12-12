@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orchestra Cabinet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=Roboto:wght@300;400;500&amp;display=swap">
+<style>
+body{margin:0;background:#F6F5F1}
+a{color:#0C2340}a:hover{color:#3a5275}
+button{font-family:inherit;cursor:pointer}
+.btn{font-size:14px;padding:10px 16px;min-height:40px;border-radius:4px;border:1px solid #CFCFC8;background:#fff;color:#0C2340}
+.btn:hover{border-color:#0C2340}
+.btn-p{background:#0C2340;border-color:#0C2340;color:#fff}
+.btn-p:hover{background:#1b3558}
+.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#5A6475;padding:10px 16px;border-bottom:1px solid #E3E2DC}
+.t td{padding:12px 16px;border-bottom:1px solid #EEEDE8;color:#0C2340;vertical-align:top}
+.t tr:last-child td{border-bottom:0}
+.lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#5A6475;font-weight:500}
+.card{background:#fff;border:1px solid #E3E2DC;border-radius:6px}
+.inp{font:inherit;font-size:14px;padding:9px 12px;border:1px solid #CFCFC8;border-radius:4px;background:#fff;color:#0C2340}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; font-family: Roboto, system-ui, sans-serif; color: #0C2340; min-height: 900px">
+
+<nav aria-label="Main" style="flex: 1 1 232px; background: #0C2340; color: #fff; padding: 28px 0; display: flex; flex-direction: column; gap: 28px">
+  <div style="padding: 0 24px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.7)">The Master's University</div>
+    <div style="font-family: 'Crimson Text', Georgia, serif; font-size: 26px; line-height: 1.1">Orchestra Cabinet</div>
+    <div style="width: 32px; height: 2px; background: #DAAA00; margin-top: 10px"></div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column">
+        <sc-if value="{{ g.title }}" hint-placeholder-val="{{ true }}">
+          <div style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); padding: 0 24px 6px">{{ g.title }}</div>
+        </sc-if>
+        <sc-for list="{{ g.items }}" as="n" hint-placeholder-count="3">
+          <button onClick="{{ n.go }}" style="text-align: left; border: 0; background: {{ n.bg }}; color: {{ n.color }}; box-shadow: {{ n.bar }}; font-size: 14px; padding: 11px 24px; min-height: 44px">{{ n.label }}</button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; padding: 0 24px; font-size: 13px; color: rgba(255,255,255,.7); line-height: 1.5">Joseph<br>Music Librarian · Admin</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 40px clamp(20px, 4vw, 56px) 64px">
+<div style="max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px">
+
+<!-- HOME -->
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <div class="lbl">Next concert</div>
+    <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 44px; line-height: 1.1">Spring Concert</h1>
+    <div style="font-size: 15px; color: #5A6475">Friday, April 23, 2027 · 7:30 PM · Concert Hall · Dress rehearsal Thursday 6:30 PM</div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section class="card" style="flex: 3 1 420px; min-width: 0">
+      <div style="padding: 20px 24px 8px; display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 22px">Key dates</h2>
+        <button class="btn">Add to Outlook</button>
+      </div>
+      <table class="t">
+        <tbody>
+          <sc-for list="{{ dates }}" as="d" hint-placeholder-count="6">
+            <tr>
+              <td style="width: 92px; font-weight: 500; white-space: nowrap">{{ d.date }}</td>
+              <td>{{ d.what }}<div style="font-size: 13px; color: #5A6475; margin-top: 2px">{{ d.detail }}</div></td>
+              <td style="text-align: right; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #5A6475; white-space: nowrap">{{ d.type }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+    <div style="flex: 2 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <section class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 22px">Needs attention</h2>
+        <button onClick="{{ goConcert }}" style="text-align: left; background: none; border: 0; padding: 0; color: #0C2340; font-size: 14px; line-height: 1.5"><span style="font-weight: 500">2 chairs unfilled</span><br><span style="color: #5A6475">Bass 3, Tuba. Hire before Feb 1.</span></button>
+        <div style="height: 1px; background: #EEEDE8"></div>
+        <button onClick="{{ goLibrary }}" style="text-align: left; background: none; border: 0; padding: 0; color: #0C2340; font-size: 14px; line-height: 1.5"><span style="font-weight: 500">3 parts missing OneDrive links</span><br><span style="color: #5A6475">Dvořák 9: Cymbals, Bass Trombone. Brahms: Contrabassoon.</span></button>
+      </section>
+      <section class="card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 22px">Recent edits</h2>
+          <button onClick="{{ goHistory }}" style="background: none; border: 0; color: #0C2340; font-size: 13px; text-decoration: underline; padding: 8px 0">All edits</button>
+        </div>
+        <sc-for list="{{ recent }}" as="h" hint-placeholder-count="3">
+          <div style="font-size: 14px; line-height: 1.45">{{ h.what }}<div style="font-size: 13px; color: #5A6475">{{ h.who }} · {{ h.when }}</div></div>
+        </sc-for>
+      </section>
+    </div>
+  </div>
+</sc-if>
+
+<!-- PEOPLE -->
+<sc-if value="{{ isPeople }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Source of truth</div>
+      <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">People</h1>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <button class="btn">Import from Excel</button>
+      <button class="btn btn-p">Add person</button>
+    </div>
+  </header>
+  <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+    <label for="ps" style="position: absolute; left: -9999px">Search people</label>
+    <input id="ps" class="inp" placeholder="Search name or instrument" style="flex: 1 1 260px; max-width: 360px">
+    <div style="font-size: 13px; color: #5A6475">64 musicians · 48 students · 11 professionals · 5 faculty and alumni</div>
+  </div>
+  <section class="card" style="overflow-x: auto">
+    <table class="t" style="min-width: 680px">
+      <thead><tr><th>Name</th><th>Status</th><th>Instrument</th><th>Chair, spring</th><th>Email</th></tr></thead>
+      <tbody>
+        <sc-for list="{{ people }}" as="p" hint-placeholder-count="10">
+          <tr>
+            <td style="font-weight: 500">{{ p.name }}</td>
+            <td><span style="font-size: 12px; padding: 3px 8px; border-radius: 3px; background: {{ p.chipBg }}; color: {{ p.chipFg }}">{{ p.status }}</span></td>
+            <td>{{ p.inst }}</td>
+            <td>{{ p.chair }}</td>
+            <td style="color: #5A6475">{{ p.email }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </section>
+</sc-if>
+
+<!-- LIBRARY -->
+<sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Source of truth</div>
+      <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">Library</h1>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <button class="btn">Paste OneDrive links</button>
+      <button class="btn btn-p">Add piece</button>
+    </div>
+  </header>
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <section class="card" style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; padding: 8px 0">
+      <sc-for list="{{ pieces }}" as="pc" hint-placeholder-count="5">
+        <button onClick="{{ pc.pick }}" style="text-align: left; border: 0; background: {{ pc.bg }}; box-shadow: {{ pc.bar }}; padding: 14px 20px; color: #0C2340; display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 13px; color: #5A6475">{{ pc.composer }}</span>
+          <span style="font-family: 'Crimson Text', Georgia, serif; font-size: 19px; line-height: 1.2">{{ pc.title }}</span>
+          <span style="font-size: 12px; color: #5A6475">{{ pc.meta }}</span>
+        </button>
+      </sc-for>
+    </section>
+    <section class="card" style="flex: 2 1 440px; min-width: 0">
+      <div style="padding: 24px 24px 12px; display: flex; flex-direction: column; gap: 4px">
+        <div style="font-size: 14px; color: #5A6475">{{ piece.composer }} ({{ piece.years }})</div>
+        <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 30px; line-height: 1.15">{{ piece.title }}</h2>
+        <div style="font-size: 14px; color: #5A6475">{{ piece.detail }}</div>
+      </div>
+      <div style="overflow-x: auto">
+        <table class="t" style="min-width: 420px">
+          <thead><tr><th>Part</th><th>Pages</th><th>OneDrive</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ piece.parts }}" as="pt" hint-placeholder-count="8">
+              <tr>
+                <td>{{ pt.name }}</td>
+                <td style="color: #5A6475">{{ pt.pages }}</td>
+                <td><sc-if value="{{ pt.linked }}" hint-placeholder-val="{{ true }}"><a href="#" style="font-size: 13px">Open part</a></sc-if><sc-if value="{{ pt.missing }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #8A5A00; font-weight: 500">No link yet</span></sc-if></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</sc-if>
+
+<!-- CONCERT -->
+<sc-if value="{{ isConcert }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Concert</div>
+      <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">Spring Concert 2027</h1>
+      <div style="font-size: 14px; color: #5A6475">Friday, April 23 · 7:30 PM · Concert Hall</div>
+    </div>
+    <div role="tablist" aria-label="Concert sections" style="display: flex; gap: 4px; border-bottom: 1px solid #E3E2DC">
+      <sc-for list="{{ ctabs }}" as="tb" hint-placeholder-count="3">
+        <button role="tab" onClick="{{ tb.go }}" style="border: 0; background: none; padding: 12px 14px; font-size: 14px; color: {{ tb.color }}; box-shadow: {{ tb.bar }}">{{ tb.label }}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <sc-if value="{{ cProgram }}" hint-placeholder-val="{{ true }}">
+    <section class="card">
+      <div style="padding: 20px 24px 8px; display: flex; justify-content: space-between; align-items: baseline">
+        <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 22px">Program order</h2>
+        <span style="font-size: 13px; color: #5A6475">Drag to reorder</span>
+      </div>
+      <sc-for list="{{ program }}" as="pr" hint-placeholder-count="4">
+        <div style="display: flex; gap: 20px; align-items: baseline; padding: 16px 24px; border-top: 1px solid #EEEDE8">
+          <span style="color: #9AA0AA; font-size: 18px; letter-spacing: -2px" aria-hidden="true">⋮⋮</span>
+          <div style="flex: 1; min-width: 0">
+            <div style="font-family: 'Crimson Text', Georgia, serif; font-size: 20px; font-style: {{ pr.style }}">{{ pr.title }}</div>
+            <div style="font-size: 13px; color: #5A6475">{{ pr.composer }}</div>
+          </div>
+          <span style="font-size: 13px; color: #5A6475">{{ pr.dur }}</span>
+        </div>
+      </sc-for>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{ cSeating }}" hint-placeholder-val="{{ false }}">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px">
+      <sc-for list="{{ sections }}" as="sec" hint-placeholder-count="8">
+        <section class="card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline">
+            <h3 style="margin: 0; font-size: 15px; font-weight: 500">{{ sec.name }}</h3>
+            <span style="font-size: 12px; color: #5A6475">{{ sec.count }}</span>
+          </div>
+          <sc-for list="{{ sec.chairs }}" as="ch" hint-placeholder-count="3">
+            <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.4">
+              <span style="color: #5A6475; white-space: nowrap">{{ ch.chair }}</span>
+              <span style="text-align: right; color: {{ ch.color }}; font-weight: {{ ch.weight }}">{{ ch.who }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ cAssign }}" hint-placeholder-val="{{ false }}">
+    <section class="card" style="overflow-x: auto">
+      <table class="t" style="min-width: 760px">
+        <thead><tr><th>Chair</th><th>Player</th><th>Hebrides</th><th>Academic Festival</th><th>Dvořák 9</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ assign }}" as="a" hint-placeholder-count="12">
+            <tr>
+              <td style="font-weight: 500; white-space: nowrap">{{ a.chair }}</td>
+              <td style="color: {{ a.whoColor }}">{{ a.who }}<sc-if value="{{ a.pro }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; margin-left: 8px; padding: 2px 6px; border-radius: 3px; background: #FBF3D6; color: #6B5300">Pro</span></sc-if></td>
+              <td style="color: {{ a.c1color }}">{{ a.c1 }}</td>
+              <td style="color: {{ a.c2color }}">{{ a.c2 }}</td>
+              <td style="color: {{ a.c3color }}">{{ a.c3 }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+    <div style="font-size: 13px; color: #5A6475">Click a cell to choose a part. Strings play their section part and are not shown. A dash means tacet.</div>
+  </sc-if>
+</sc-if>
+
+<!-- PRINT LIST -->
+<sc-if value="{{ isPrint }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Spring Concert 2027</div>
+      <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">Folder print list</h1>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <button class="btn">Copier totals</button>
+      <button class="btn btn-p">Print checklist</button>
+    </div>
+  </header>
+  <div style="font-size: 13px; color: #5A6475">Each folder in concert order. Students: 41 parts, 318 pages. Professionals: 14 parts, 102 pages.</div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+    <sc-for list="{{ folders }}" as="f" hint-placeholder-count="6">
+      <section class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+          <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 21px">{{ f.chair }} folder</h2>
+          <span style="font-size: 13px; color: #5A6475">{{ f.who }}</span>
+        </div>
+        <sc-for list="{{ f.items }}" as="it" hint-placeholder-count="3">
+          <label style="display: flex; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.4; color: {{ it.color }}">
+            <input type="checkbox" style="accent-color: #0C2340; width: 16px; height: 16px">
+            <span style="flex: 1">{{ it.piece }}</span>
+            <span style="font-weight: 500; white-space: nowrap">{{ it.part }}</span>
+          </label>
+        </sc-for>
+      </section>
+    </sc-for>
+  </div>
+</sc-if>
+
+<!-- GENERATORS -->
+<sc-if value="{{ isGen }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div class="lbl">Outputs</div>
+      <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">Generators</h1>
+    </div>
+    <div role="tablist" aria-label="Generators" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #E3E2DC">
+      <sc-for list="{{ gtabs }}" as="tb" hint-placeholder-count="4">
+        <button role="tab" onClick="{{ tb.go }}" style="border: 0; background: none; padding: 12px 14px; font-size: 14px; color: {{ tb.color }}; box-shadow: {{ tb.bar }}">{{ tb.label }}</button>
+      </sc-for>
+    </div>
+  </header>
+
+  <sc-if value="{{ gTags }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 1 1 280px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Concert</span><select class="inp"><option>Spring Concert 2027</option></select></label>
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend class="lbl" style="margin-bottom: 8px">Rehearsal</legend>
+          <label style="font-size: 14px; display: flex; gap: 8px"><input type="radio" name="rh" checked style="accent-color: #0C2340">First rehearsal (students, 48)</label>
+          <label style="font-size: 14px; display: flex; gap: 8px"><input type="radio" name="rh" style="accent-color: #0C2340">Dress rehearsal (everyone, 62)</label>
+        </fieldset>
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend class="lbl" style="margin-bottom: 8px">Second line</legend>
+          <label style="font-size: 14px; display: flex; gap: 8px"><input type="radio" name="sl" checked style="accent-color: #0C2340">Instrument (Horn)</label>
+          <label style="font-size: 14px; display: flex; gap: 8px"><input type="radio" name="sl" style="accent-color: #0C2340">Chair (Horn 3)</label>
+        </fieldset>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button class="btn btn-p">Download 48 cards</button>
+          <button class="btn">Word file</button>
+        </div>
+      </section>
+      <section style="flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div class="lbl">Preview, one panel of the tent card</div>
+        <div style="background: #fff; border: 1px solid #E3E2DC; padding: 22px; aspect-ratio: 7.5 / 5">
+          <div style="height: 100%; box-sizing: border-box; border: 2px solid #DAAA00; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px">
+            <div data-picture-slot="contain" style="width: 220px; height: 48px; background: #F6F5F1; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #5A6475">School of Music seal (supplied file)</div>
+            <div style="font-family: 'Crimson Text', Georgia, serif; font-size: clamp(28px, 4vw, 44px); color: #0C2340">Alexandria Adair</div>
+            <div style="font-weight: 300; font-size: clamp(13px, 1.6vw, 18px); letter-spacing: .12em; text-transform: uppercase; color: #0C2340">Horn | Student Musician</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ gSignup }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 1 1 280px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Title</span><input class="inp" value="Spring seating auditions"></label>
+        <div style="display: flex; gap: 12px">
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="lbl">Date</span><input class="inp" value="Mon, Jan 18"></label>
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="lbl">Slot</span><input class="inp" value="10 min"></label>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Time</span><input class="inp" value="2:00 to 5:00 PM, break at 3:30"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Collect</span><input class="inp" value="Name, instrument, TMU email"></label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button class="btn btn-p">Copy public link</button>
+          <button class="btn">Print PDF</button>
+        </div>
+      </section>
+      <section class="card" style="flex: 2 1 420px; min-width: 0">
+        <div style="padding: 20px 24px 8px; display: flex; justify-content: space-between; align-items: baseline">
+          <h2 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 600; font-size: 22px">Slots</h2>
+          <span style="font-size: 13px; color: #5A6475">7 of 17 claimed</span>
+        </div>
+        <table class="t">
+          <tbody>
+            <sc-for list="{{ slots }}" as="sl" hint-placeholder-count="8">
+              <tr><td style="width: 90px; font-weight: 500">{{ sl.time }}</td><td style="color: {{ sl.color }}">{{ sl.who }}</td><td style="color: #5A6475">{{ sl.inst }}</td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ gProgram }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 1 1 280px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 10px; border: 1px dashed #B9B9B1; border-radius: 6px; padding: 28px 16px; text-align: center; font-size: 14px; cursor: pointer">
+          <span style="font-weight: 500">Upload recital spreadsheet</span>
+          <span style="font-size: 13px; color: #5A6475">viola-recital.xlsx · 6 rows, no errors</span>
+          <input type="file" style="position: absolute; left: -9999px">
+        </label>
+        <a href="#" style="font-size: 13px">Download blank template (.xlsx)</a>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Format</span><select class="inp"><option>Half-letter booklet</option><option>Single letter page</option></select></label>
+        <button class="btn btn-p">Download PDF</button>
+      </section>
+      <section style="flex: 2 1 420px; min-width: 0; display: flex; justify-content: center">
+        <div style="background: #fff; border: 1px solid #E3E2DC; width: 100%; max-width: 440px; padding: 44px 40px; box-sizing: border-box; font-family: 'Crimson Text', Georgia, serif; color: #0C2340; display: flex; flex-direction: column; gap: 22px">
+          <div style="text-align: center; display: flex; flex-direction: column; gap: 4px">
+            <div style="font-size: 13px; letter-spacing: .14em; text-transform: uppercase">Senior Recital</div>
+            <div style="font-size: 28px">Jane Doe, viola</div>
+            <div style="font-size: 15px; font-style: italic">with John Smith, piano</div>
+            <div style="font-family: Roboto, sans-serif; font-size: 12px; color: #5A6475; margin-top: 6px">Saturday, March 6, 2027 · 4:00 PM · Recital Hall</div>
+          </div>
+          <div style="width: 32px; height: 1px; background: #DAAA00; align-self: center"></div>
+          <sc-for list="{{ recital }}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+              <div style="display: flex; justify-content: space-between; gap: 12px"><span style="font-weight: 600">{{ r.piece }}</span><span>{{ r.composer }}</span></div>
+              <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><span style="font-style: italic; padding-left: 16px; white-space: pre-line">{{ r.mvts }}</span><span>{{ r.years }}</span></div>
+            </div>
+          </sc-for>
+          <div style="text-align: center; font-size: 13px; letter-spacing: .14em; text-transform: uppercase">Intermission</div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ gStage }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section class="card" style="flex: 1 1 260px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Venue</span><select class="inp"><option>Concert Hall · 48 × 32 ft</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Seating</span><select class="inp"><option>American</option><option>European</option></select></label>
+        <table class="t" style="font-size: 13px">
+          <tbody>
+            <tr><td style="padding: 8px 0">Chairs</td><td style="padding: 8px 0; text-align: right; font-weight: 500">58</td></tr>
+            <tr><td style="padding: 8px 0">Stands</td><td style="padding: 8px 0; text-align: right; font-weight: 500">36</td></tr>
+            <tr><td style="padding: 8px 0">Stand lights</td><td style="padding: 8px 0; text-align: right; font-weight: 500">36</td></tr>
+          </tbody>
+        </table>
+        <button class="btn btn-p">Download crew PDF</button>
+      </section>
+      <section class="card" style="flex: 2 1 460px; min-width: 0; padding: 16px">
+        <svg viewBox="0 0 520 350" role="img" aria-label="Stage diagram, American seating" style="width: 100%; height: auto; display: block; font-family: Roboto, sans-serif">
+          <rect x="10" y="12" width="500" height="306" fill="#FBFAF7" stroke="#CFCFC8"></rect>
+          <g fill="#E8ECF2" stroke="#0C2340" stroke-width="1">
+            <path d="M130.1 295.5 A130 130 0 0 1 180.0 197.6 L223.1 252.7 A60 60 0 0 0 200.0 297.9 Z"></path>
+            <path d="M183.6 194.8 A130 130 0 0 1 255.5 170.1 L257.9 240.0 A60 60 0 0 0 224.7 251.5 Z"></path>
+            <path d="M264.5 170.1 A130 130 0 0 1 340.0 197.6 L296.9 252.7 A60 60 0 0 0 262.1 240.0 Z"></path>
+            <path d="M343.6 200.4 A130 130 0 0 1 389.9 295.5 L320.0 297.9 A60 60 0 0 0 298.6 254.0 Z"></path>
+            <path d="M397.9 184.3 A180 180 0 0 1 439.0 281.2 L399.2 285.4 A140 140 0 0 0 367.2 210.0 Z"></path>
+          </g>
+          <g fill="#FFFFFF" stroke="#0C2340" stroke-width="1">
+            <path d="M154.2 154.4 A180 180 0 0 1 260.0 120.0 L260.0 160.0 A140 140 0 0 0 177.7 186.7 Z"></path>
+            <path d="M266.3 120.1 A180 180 0 0 1 370.8 158.2 L346.2 189.7 A140 140 0 0 0 264.9 160.1 Z"></path>
+          </g>
+          <g fill="#F6EED2" stroke="#8A6E00" stroke-width="1">
+            <path d="M59.1 184.0 A232 232 0 0 1 173.1 84.9 L188.8 123.8 A190 190 0 0 0 95.5 205.0 Z"></path>
+            <path d="M180.7 82.0 A232 232 0 0 1 284.3 69.3 L279.9 111.0 A190 190 0 0 0 195.0 121.5 Z"></path>
+            <path d="M292.3 70.3 A232 232 0 0 1 426.9 138.8 L396.7 168.0 A190 190 0 0 0 286.4 111.8 Z"></path>
+            <path d="M132.3 59.8 A272 272 0 0 1 387.7 59.8 L373.6 86.3 A242 242 0 0 0 146.4 86.3 Z"></path>
+          </g>
+          <rect x="250" y="292" width="20" height="14" fill="#0C2340"></rect>
+          <g font-size="10" fill="#0C2340" text-anchor="middle">
+            <text x="175" y="260">Violin I · 8</text>
+            <text x="229" y="213">Vln II · 7</text>
+            <text x="292" y="213">Viola · 5</text>
+            <text x="347" y="261">Cello · 5</text>
+            <text x="407" y="240">Bass · 3</text>
+            <text x="211" y="151">Fl · Ob</text>
+            <text x="314" y="153">Cl · Bn</text>
+            <text x="122" y="144">Horns · 4</text>
+            <text x="234" y="94">Trumpets · 3</text>
+            <text x="356" y="115">Tbn · Tuba</text>
+            <text x="260" y="46">Timpani · Percussion</text>
+            <text x="260" y="336" fill="#5A6475" letter-spacing="2">STAGE FRONT</text>
+          </g>
+          <g stroke="#5A6475" stroke-width="1"><line x1="20" y1="336" x2="100" y2="336"></line><line x1="20" y1="332" x2="20" y2="340"></line><line x1="100" y1="332" x2="100" y2="340"></line></g>
+          <text x="60" y="328" font-size="9" fill="#5A6475" text-anchor="middle">8 ft</text>
+        </svg>
+        <div style="font-size: 13px; color: #5A6475; padding: 8px 4px 0">Drag any section, stand or instrument to adjust. The PDF follows the edited layout.</div>
+      </section>
+    </div>
+  </sc-if>
+</sc-if>
+
+<!-- HISTORY -->
+<sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <div class="lbl">Every change, newest first</div>
+    <h1 style="margin: 0; font-family: 'Crimson Text', Georgia, serif; font-weight: 400; font-size: 40px">Edit history</h1>
+  </header>
+  <section class="card" style="overflow-x: auto">
+    <table class="t" style="min-width: 640px">
+      <thead><tr><th>When</th><th>Who</th><th>Change</th><th></th></tr></thead>
+      <tbody>
+        <sc-for list="{{ history }}" as="h" hint-placeholder-count="8">
+          <tr>
+            <td style="white-space: nowrap; color: #5A6475">{{ h.when }}</td>
+            <td style="white-space: nowrap">{{ h.who }}</td>
+            <td style="text-decoration: {{ h.strike }}; color: {{ h.color }}">{{ h.what }}<div style="font-size: 13px; color: #5A6475; margin-top: 2px">{{ h.detail }}</div></td>
+            <td style="text-align: right"><sc-if value="{{ h.canRevert }}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{ h.revert }}" style="padding: 6px 12px; min-height: 32px; font-size: 13px">Revert</button></sc-if><sc-if value="{{ h.reverted }}" hint-placeholder-val="{{ false }}"><button class="btn" onClick="{{ h.revert }}" style="padding: 6px 12px; min-height: 32px; font-size: 13px; color: #5A6475">Reverted · Undo</button></sc-if></td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+  </section>
+</sc-if>
+
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = { screen: 'home', piece: 'dvorak', ctab: 'assign', gtab: 'tags', reverted: {}, ...(this.state || {}) }, go = (k) => () => this.setState({ screen: k });
+    const navItem = (k, label) => ({ label, go: go(k), bg: st.screen === k ? 'rgba(255,255,255,.08)' : 'transparent', color: st.screen === k ? '#FFFFFF' : 'rgba(255,255,255,.78)', bar: st.screen === k ? 'inset 3px 0 0 #DAAA00' : 'none' });
+    const navGroups = [
+      { title: '', items: [navItem('home', 'Home')] },
+      { title: 'Source of truth', items: [navItem('people', 'People'), navItem('library', 'Library'), navItem('concert', 'Concert')] },
+      { title: 'Outputs', items: [navItem('print', 'Folder print list'), navItem('gen', 'Generators')] },
+      { title: '', items: [navItem('history', 'Edit history')] }
+    ];
+    const tab = (cur, key, k, label) => ({ label, go: () => this.setState({ [key]: k }), color: cur === k ? '#0C2340' : '#5A6475', bar: cur === k ? 'inset 0 -2px 0 #DAAA00' : 'none' });
+
+    const S = { Student: ['#F0F1F3', '#3E4756'], Professional: ['#FBF3D6', '#6B5300'], Faculty: ['#E8ECF2', '#0C2340'], Alumni: ['#E8ECF2', '#0C2340'] };
+    const people = [
+      ['Hannah Lee', 'Student', 'Violin', 'Violin I, 1 (concertmaster)'], ['Samuel Ortiz', 'Student', 'Violin', 'Violin I, 2'],
+      ['Grace Whitfield', 'Student', 'Viola', 'Viola 1'], ['Jonah Park', 'Alumni', 'Cello', 'Cello 1'],
+      ['Esther Nakamura', 'Student', 'Flute', 'Flute 1'], ['Ruth Abernathy', 'Faculty', 'Oboe', 'Oboe 1'],
+      ['Alexandria Adair', 'Student', 'Horn', 'Horn 1'], ['Caleb Morrison', 'Student', 'Horn', 'Horn 2'],
+      ['Daniel Reyes', 'Professional', 'Horn', 'Horn 3'], ['Marisa Chen', 'Professional', 'Horn', 'Horn 4'],
+      ['Peter Gallagher', 'Professional', 'Trumpet', 'Trumpet 1'], ['Micah Torres', 'Student', 'Percussion', 'Timpani']
+    ].map(([name, status, inst, chair]) => ({ name, status, inst, chair, chipBg: S[status][0], chipFg: S[status][1], email: name.toLowerCase().split(' ')[0][0] + name.toLowerCase().split(' ')[1] + (status === 'Student' ? '@masters.edu' : '@gmail.com') }));
+
+    const mk = (list, missing) => list.map(([name, pages]) => ({ name, pages, linked: !missing.includes(name), missing: missing.includes(name) }));
+    const P = {
+      hebrides: { composer: 'Felix Mendelssohn', years: '1809–1847', title: 'The Hebrides, Op. 26', detail: 'Composed 1830 · 10 min · 2.2.2.2 – 2.2.0.0 – timp – strings', meta: 'On Spring Concert · 18 of 18 parts linked',
+        parts: mk([['Flute 1', 4], ['Flute 2', 4], ['Oboe 1', 4], ['Oboe 2', 4], ['Clarinet 1 in A', 4], ['Clarinet 2 in A', 4], ['Bassoon 1', 4], ['Bassoon 2', 4], ['Horn 1 in D', 3], ['Horn 2 in D', 3], ['Trumpet 1 in D', 2], ['Trumpet 2 in D', 2], ['Timpani', 2], ['Violin I', 6], ['Violin II', 6], ['Viola', 5], ['Cello', 5], ['Bass', 4]], []) },
+      brahms: { composer: 'Johannes Brahms', years: '1833–1897', title: 'Academic Festival Overture, Op. 80', detail: 'Composed 1880 · 10 min · 3.2.2.3 – 4.3.3.1 – timp, 3 perc – strings', meta: 'On Spring Concert · 27 of 28 parts linked',
+        parts: mk([['Piccolo', 3], ['Flute 1', 4], ['Flute 2', 4], ['Oboe 1', 4], ['Oboe 2', 4], ['Clarinet 1', 4], ['Clarinet 2', 4], ['Bassoon 1', 4], ['Bassoon 2', 4], ['Contrabassoon', 3], ['Horn 1', 4], ['Horn 2', 4], ['Horn 3', 4], ['Horn 4', 4], ['Trumpet 1', 3], ['Trumpet 2', 3], ['Trumpet 3', 3], ['Trombone 1', 3], ['Trombone 2', 3], ['Bass Trombone', 3], ['Tuba', 3], ['Timpani', 3], ['Percussion', 3], ['Violin I', 7], ['Violin II', 7], ['Viola', 6], ['Cello', 6], ['Bass', 5]], ['Contrabassoon']) },
+      dvorak: { composer: 'Antonín Dvořák', years: '1841–1904', title: 'Symphony No. 9 in E minor, Op. 95 “From the New World”', detail: 'Composed 1893 · 40 min · 2.2.2.2 – 4.2.3.1 – timp, cym – strings', meta: 'On Spring Concert · 23 of 25 parts linked',
+        parts: mk([['Flute 1', 12], ['Flute 2 / Piccolo', 12], ['Oboe 1', 11], ['Oboe 2 / English Horn', 11], ['Clarinet 1 in A', 12], ['Clarinet 2 in A', 12], ['Bassoon 1', 11], ['Bassoon 2', 11], ['Horn 1', 12], ['Horn 2', 12], ['Horn 3', 11], ['Horn 4', 11], ['Trumpet 1', 9], ['Trumpet 2', 9], ['Trombone 1', 8], ['Trombone 2', 8], ['Bass Trombone', 8], ['Tuba', 4], ['Timpani', 8], ['Cymbals', 2], ['Violin I', 20], ['Violin II', 19], ['Viola', 18], ['Cello', 18], ['Bass', 16]], ['Bass Trombone', 'Cymbals']) },
+      copland: { composer: 'Aaron Copland', years: '1900–1990', title: 'Appalachian Spring, Suite', detail: 'Composed 1945 · 24 min · 2.2.2.2 – 2.2.2.0 – timp, perc, harp, piano – strings', meta: 'Not on a concert · all parts linked',
+        parts: mk([['Flute 1', 8], ['Flute 2 / Piccolo', 8], ['Oboe 1', 7], ['Clarinet 1', 8], ['Bassoon 1', 7], ['Horn 1', 6], ['Trumpet 1', 6], ['Timpani', 4], ['Harp', 6], ['Piano', 9], ['Violin I', 14], ['Cello', 12]], []) },
+      barber: { composer: 'Samuel Barber', years: '1910–1981', title: 'Adagio for Strings, Op. 11', detail: 'Composed 1936 · 8 min · strings', meta: 'Not on a concert · all parts linked',
+        parts: mk([['Violin I', 3], ['Violin II', 3], ['Viola', 3], ['Cello', 3], ['Bass', 2]], []) }
+    };
+    const pieces = Object.keys(P).map((k) => ({ ...P[k], pick: () => this.setState({ piece: k }), bg: st.piece === k ? '#F6F5F1' : 'transparent', bar: st.piece === k ? 'inset 3px 0 0 #DAAA00' : 'none' }));
+
+    const dates = [
+      ['Tue, Jan 12', 'Parts in folders', 'Librarian deadline, all spring repertoire', 'Deadline'],
+      ['Fri, Jan 15', 'Audition sign-ups close', 'Public sign-up sheet locks at noon', 'Deadline'],
+      ['Mon, Jan 18', 'Seating auditions', '2:00 to 5:00 PM · Room 112', 'Audition'],
+      ['Tue, Jan 19', 'First rehearsal', '3:00 to 5:00 PM · students only', 'Rehearsal'],
+      ['Thu, Jan 28', 'String sectional', 'Dvořák 9, mvts. II and IV', 'Sectional'],
+      ['Mon, Feb 1', 'Professional contracts due', 'Horn 3 and 4, Trumpet 1, Bass Trombone, Tuba', 'Deadline']
+    ].map(([date, what, detail, type]) => ({ date, what, detail, type }));
+
+    const histRaw = [
+      ['Today, 5:12 PM', 'Dr. Kim', 'Horn 3 in Academic Festival: Horn 3 → Horn 1', 'Part assignment, Spring Concert'],
+      ['Today, 4:40 PM', 'Joseph', 'Added OneDrive link for Dvořák 9, Tuba', 'Library'],
+      ['Today, 11:03 AM', 'Grace Whitfield', 'Moved The Hebrides before Academic Festival', 'Program order, Spring Concert'],
+      ['Yesterday, 8:15 PM', 'Joseph', 'Imported 64 people from Orchestra_List.xlsx', '58 added, 6 updated'],
+      ['Yesterday, 2:30 PM', 'Dr. Kim', 'Marisa Chen: status Alumni → Professional', 'People'],
+      ['Dec 9, 9:47 AM', 'Caleb Morrison', 'Created sign-up sheet “Spring seating auditions”', 'Generators'],
+      ['Dec 8, 3:20 PM', 'Dr. Kim', 'Dress rehearsal moved to Thu, Apr 22, 6:30 PM', 'Concert dates']
+    ];
+    const history = histRaw.map(([when, who, what, detail], i) => {
+      const r = !!st.reverted[i];
+      return { when, who, what, detail, canRevert: !r, reverted: r, strike: r ? 'line-through' : 'none', color: r ? '#5A6475' : '#0C2340',
+        revert: () => this.setState({ reverted: { ...st.reverted, [i]: !r } }) };
+    });
+
+    const program = [
+      ['The Hebrides, Op. 26', 'Felix Mendelssohn', '10 min', 'normal'],
+      ['Academic Festival Overture, Op. 80', 'Johannes Brahms', '10 min', 'normal'],
+      ['Intermission', '', '15 min', 'italic'],
+      ['Symphony No. 9 in E minor, Op. 95 “From the New World”', 'Antonín Dvořák', '40 min', 'normal']
+    ].map(([title, composer, dur, style]) => ({ title, composer, dur, style }));
+
+    const who = (n) => n ? { who: n, color: '#0C2340', weight: 400 } : { who: 'Unfilled', color: '#8A5A00', weight: 500 };
+    const sections = [
+      ['Violin I', '8 chairs', [['1', 'Hannah Lee'], ['2', 'Samuel Ortiz'], ['3', 'Abigail Ross']]],
+      ['Viola', '5 chairs', [['1', 'Grace Whitfield'], ['2', 'Nathan Cole'], ['3', 'Lucy Bennett']]],
+      ['Cello', '5 chairs', [['1', 'Jonah Park'], ['2', 'Miriam Hayes'], ['3', 'Elijah Ward']]],
+      ['Bass', '3 chairs', [['1', 'Andrew Kim'], ['2', 'Seth Lawson'], ['3', '']]],
+      ['Horn', '4 chairs, 2 pro', [['Horn 1', 'Alexandria Adair'], ['Horn 2', 'Caleb Morrison'], ['Horn 3', 'Daniel Reyes'], ['Horn 4', 'Marisa Chen']]],
+      ['Trumpet', '3 chairs, 1 pro', [['Trumpet 1', 'Peter Gallagher'], ['Trumpet 2', 'Isaac Brennan'], ['Trumpet 3', 'Levi Sutton']]],
+      ['Low brass', '4 chairs, 2 pro', [['Trombone 1', 'Owen Price'], ['Trombone 2', 'Joel Martin'], ['Bass Trombone', 'Thomas Hale'], ['Tuba', '']]],
+      ['Woodwinds', '8 chairs, 1 faculty', [['Flute 1', 'Esther Nakamura'], ['Oboe 1', 'Ruth Abernathy'], ['Clarinet 1', 'Sarah Quinn'], ['Bassoon 1', 'Benjamin Fox']]]
+    ].map(([name, count, chairs]) => ({ name, count, chairs: chairs.map(([chair, n]) => ({ chair, ...who(n) })) }));
+
+    const T = '—';
+    const assign = [
+      ['Flute 1', 'Esther Nakamura', 0, 'Flute 1', 'Flute 1', 'Flute 1'],
+      ['Flute 2', 'Lydia Grant', 0, 'Flute 2', 'Piccolo', 'Flute 2 / Piccolo'],
+      ['Oboe 2', 'Naomi Fisher', 0, 'Oboe 2', 'Oboe 2', 'Oboe 2 / English Horn'],
+      ['Horn 1', 'Alexandria Adair', 0, 'Horn 1', 'Horn 3', 'Horn 3'],
+      ['Horn 2', 'Caleb Morrison', 0, 'Horn 2', 'Horn 4', 'Horn 4'],
+      ['Horn 3', 'Daniel Reyes', 1, T, 'Horn 1', 'Horn 1'],
+      ['Horn 4', 'Marisa Chen', 1, T, 'Horn 2', 'Horn 2'],
+      ['Trumpet 1', 'Peter Gallagher', 1, 'Trumpet 1', 'Trumpet 1', 'Trumpet 1'],
+      ['Trumpet 3', 'Levi Sutton', 0, T, 'Trumpet 3', T],
+      ['Trombone 1', 'Owen Price', 0, T, 'Trombone 1', 'Trombone 1'],
+      ['Bass Trombone', 'Thomas Hale', 1, T, 'Bass Trombone', 'Bass Trombone'],
+      ['Tuba', '', 0, T, 'Tuba', 'Tuba']
+    ].map(([chair, w, pro, c1, c2, c3]) => ({ chair, who: w || 'Unfilled', whoColor: w ? '#0C2340' : '#8A5A00', pro: !!pro, c1, c2, c3,
+      c1color: c1 === T ? '#9AA0AA' : '#0C2340', c2color: c2 === T ? '#9AA0AA' : '#0C2340', c3color: c3 === T ? '#9AA0AA' : '#0C2340' }));
+
+    const folders = assign.filter((a) => /Horn|Flute 2|Trumpet 3/.test(a.chair)).map((a) => ({ chair: a.chair, who: a.who,
+      items: [['The Hebrides', a.c1], ['Academic Festival', a.c2], ['Dvořák 9', a.c3]].map(([piece, part]) => ({ piece, part: part === T ? 'Tacet' : part, color: part === T ? '#5A6475' : '#0C2340' })) }));
+
+    const slots = [['2:00', 'Hannah Lee', 'Violin'], ['2:10', 'Samuel Ortiz', 'Violin'], ['2:20', 'Open', ''], ['2:30', 'Grace Whitfield', 'Viola'], ['2:40', 'Open', ''], ['2:50', 'Esther Nakamura', 'Flute'], ['3:00', 'Lydia Grant', 'Flute'], ['3:10', 'Open', '']]
+      .map(([time, w, inst]) => ({ time, who: w, inst, color: w === 'Open' ? '#5A6475' : '#0C2340' }));
+
+    const recital = [
+      { piece: 'Sonata in E-flat Major, Op. 120, No. 2', composer: 'Johannes Brahms', mvts: 'I. Allegro amabile\nII. Allegro appassionato\nIII. Andante con moto', years: '1833–1897' },
+      { piece: 'Suite No. 1 in G Major, BWV 1007', composer: 'J. S. Bach', mvts: 'Prelude\nSarabande', years: '1685–1750' }
+    ];
+
+    return {
+      navGroups, people, pieces, piece: P[st.piece], dates, history, recent: history.slice(0, 3), program, sections, assign, folders, slots, recital,
+      isHome: st.screen === 'home', isPeople: st.screen === 'people', isLibrary: st.screen === 'library', isConcert: st.screen === 'concert',
+      isPrint: st.screen === 'print', isGen: st.screen === 'gen', isHistory: st.screen === 'history',
+      goConcert: () => this.setState({ screen: 'concert', ctab: 'seating' }), goLibrary: () => this.setState({ screen: 'library', piece: 'dvorak' }), goHistory: go('history'),
+      ctabs: [tab(st.ctab, 'ctab', 'program', 'Program'), tab(st.ctab, 'ctab', 'seating', 'Seating'), tab(st.ctab, 'ctab', 'assign', 'Part assignments')],
+      cProgram: st.ctab === 'program', cSeating: st.ctab === 'seating', cAssign: st.ctab === 'assign',
+      gtabs: [tab(st.gtab, 'gtab', 'tags', 'Name tags'), tab(st.gtab, 'gtab', 'signup', 'Sign-up sheets'), tab(st.gtab, 'gtab', 'program', 'Recital program'), tab(st.gtab, 'gtab', 'stage', 'Stage diagram')],
+      gTags: st.gtab === 'tags', gSignup: st.gtab === 'signup', gProgram: st.gtab === 'program', gStage: st.gtab === 'stage'
+    };
+  }
+}
+</script>
+</body>
+</html>
