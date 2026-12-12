@@ -25,3 +25,27 @@ Recommendation: option 2. Dev-only tooling never ships, so the owner's permissiv
 Once you answer, T-003 can proceed. Nothing for T-003 has been written or committed.
 
 **Answered 2026-12-11:** option 2, recorded as D-001 in docs/DECISIONS.md.
+
+## Q-002 (T-004): firebase-tools brings 17 dev packages outside the license list
+
+T-004 needs the Firestore emulator for `pnpm check`. The emulator ships in `firebase-tools`. I ran `pnpm add -D firebase-tools firebase @firebase/rules-unit-testing` and then `pnpm licenses:check` (D-001 rules). It fails on 17 transitive dev packages:
+
+| License reported | Packages |
+| --- | --- |
+| Unknown (no license field in package metadata) | abbrev, env-paths, exponential-backoff, install-artifact-from-github, isexe, nan, node-gyp, nopt, proc-log, re2, tar, which, valid-url |
+| Python-2.0 | argparse |
+| public domain | deep-freeze |
+| CC0-1.0 | railroad-diagrams |
+| BSD (unspecified variant) | url-template |
+
+Several "Unknown" ones are probably ISC or MIT with missing metadata, but I have not verified each one's license file. I did not know whether `firebase` and `@firebase/rules-unit-testing` are clean on their own, because I installed all three together. I reverted the install; the working tree is clean and nothing for T-004 is written or committed.
+
+Options:
+
+1. **Add firebase-tools as a dev dependency and widen the dev exceptions by name.** Each of the 17 packages is verified by reading its license file and listed as a named exception, as D-001 did for lightningcss. Most faithful to the "everything is checked" rule, but it adds a long exception list and re-triggers on every firebase-tools upgrade.
+2. **Do not put firebase-tools in the dependency tree.** `pnpm check` runs the emulator through a pinned `pnpm dlx firebase-tools@15.39.0 emulators:exec ...` (a Firebase CLI 13.0.0 is also installed on this machine, but it is older). It is a build-time tool that never ships. I record it in docs/DEPENDENCIES.md as an external tool with its version, and T-005's CI uses the same command. `firebase` and `@firebase/rules-unit-testing` (Apache-2.0) stay as normal dev dependencies under the existing license check. The cost: the license check does not cover firebase-tools' own tree, and `pnpm check` needs network on first run and a Java runtime (already installed).
+3. **Use the globally installed Firebase CLI.** Unpinned and differs per machine; CI would need a global install. Not recommended.
+
+Recommendation: option 2. firebase-tools is never bundled or deployed, so the owner's license rule matters least there, and it avoids a 17-package exception list. This needs your approval in docs/DECISIONS.md because it deviates from the license-check scope in PLAN section 2 and D-001.
+
+T-004 can proceed once you answer.
