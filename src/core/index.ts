@@ -34,3 +34,4 @@ export * from './calendar';
 export * from './concerts';
 export * from './peopleImport';
 export { parseCsv, readSpreadsheet, readXlsx, type SheetRows } from './spreadsheet';
+export * from './seating';

@@ -42,3 +42,4 @@ export {
   type ConcertOption,
 } from './events';
 export { CONCERT_LIMIT, listConcerts, saveConcert } from './concerts';
+export { CHAIR_LIMIT, copySeatingBetween, listChairs, saveChair } from './seating';

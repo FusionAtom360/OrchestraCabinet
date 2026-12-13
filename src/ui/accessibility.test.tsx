@@ -11,6 +11,10 @@ const data = vi.hoisted(() => ({
 vi.mock('../data', () => ({
   describeAuthError: () => '',
   listPeople: () => Promise.resolve([]),
+  listConcerts: () => Promise.resolve([]),
+  listChairs: () => Promise.resolve([]),
+  saveChair: vi.fn(),
+  copySeatingBetween: vi.fn(),
   savePerson: vi.fn(),
   subscribeSession: (cb: (state: SessionState) => void) => {
     data.emit = cb;
