@@ -36,3 +36,4 @@ export * from './peopleImport';
 export { parseCsv, readSpreadsheet, readXlsx, type SheetRows } from './spreadsheet';
 export * from './seating';
 export * from './assignments';
+export * from './folderPrintList';
