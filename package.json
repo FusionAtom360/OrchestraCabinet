@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "licenses:check": "node scripts/license-check.ts",
     "spark:guard": "node scripts/spark-guard.ts",
+    "golden": "node scripts/golden.ts",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:rules && pnpm test:e2e && pnpm licenses:check && pnpm spark:guard && pnpm build",
     "test:rules": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only firestore --project tmuorchestra \"vitest run --config vitest.rules.config.ts\"",
     "test:e2e": "pnpm dlx firebase-tools@15.39.0 emulators:exec --only auth,firestore --project tmuorchestra \"pnpm seed && playwright test\"",
@@ -25,8 +26,10 @@
   "dependencies": {
     "@fontsource/crimson-text": "^5.3.1",
     "@fontsource/roboto": "^5.3.1",
+    "@pdf-lib/fontkit": "^1.1.1",
     "fflate": "^0.8.4",
     "firebase": "^13.5.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7"
@@ -47,6 +50,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "jsdom": "^31.2.0",
+    "pdfjs-dist": "^6.5.438",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

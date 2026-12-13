@@ -207,3 +207,5 @@ Options:
 Recommendation: option 2 (allow `pako` by name with a D-013 entry), since it keeps the rule strict for everything else. Option 1 is equally safe if you would rather approve the license.
 
 Needed from you: which option. When answered I will continue T-301 with pdf-lib, fontkit and pdfjs-dist (dev) and add them to docs/DEPENDENCIES.md.
+
+**Answered 2026-12-13:** option 2 (allow `pako` by name, D-013).

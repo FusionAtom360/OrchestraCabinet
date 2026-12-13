@@ -83,4 +83,14 @@ describe('checkLicenses', () => {
     const all: LicenseReport = { ...clean, 'GPL-3.0': [pkg('copyleft')] };
     expect(checkLicenses(clean, all)).toHaveLength(1);
   });
+
+  it('allows (MIT AND Zlib) for pako only, in production (D-013)', () => {
+    const ok: LicenseReport = { '(MIT AND Zlib)': [pkg('pako')] };
+    expect(checkLicenses(ok, ok)).toEqual([]);
+
+    const other: LicenseReport = { '(MIT AND Zlib)': [pkg('pako'), pkg('some-zlib-lib')] };
+    const violations = checkLicenses(other, other);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toContain('some-zlib-lib');
+  });
 });

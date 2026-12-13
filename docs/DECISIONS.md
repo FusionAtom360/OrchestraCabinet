@@ -98,3 +98,10 @@ Review note on `firebase.json`. Approved by the owner on 2026-12-12.
 
 - No CSP, frame options or other custom headers are set. Security is deliberately light for v1, the app holds no payment or public-user data, and every write is gated by sign-in and the rules.
 - Hosting's default headers apply. If this changes, add a task to set headers in `firebase.json` and test the app under them.
+
+## D-013 `pako` is allowed under `(MIT AND Zlib)` for pdf-lib (T-301)
+
+Answers Q-011. Approved by the owner on 2026-12-13.
+
+- pdf-lib and `@pdf-lib/fontkit` depend on `pako` 1.0.11, licensed `(MIT AND Zlib)`. The Zlib license is permissive.
+- `scripts/license-check.ts` allows that license for the package named `pako` only; every other package still has to match the permitted list. A test in `scripts/license-check.test.ts` covers both sides.
