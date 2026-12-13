@@ -2,6 +2,7 @@ import {
   AdminScreen,
   AppShell,
   CalendarScreen,
+  ConcertsScreen,
   HistoryScreen,
   LibraryScreen,
   NoAccessScreen,
@@ -35,6 +36,8 @@ export function App() {
             <HistoryScreen />
           ) : route.path === '/people' ? (
             <PeopleScreen />
+          ) : route.path === '/concerts' ? (
+            <ConcertsScreen />
           ) : route.path === '/library' ? (
             <LibraryScreen />
           ) : route.path === '/admin' && session.user.role === 'admin' ? (
