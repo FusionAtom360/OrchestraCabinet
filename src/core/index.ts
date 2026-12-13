@@ -15,3 +15,17 @@ export {
   base64ByteLength,
   templateFileError,
 } from './templateFile';
+export {
+  EMPTY_PIECE_FORM,
+  durationText,
+  filterPiecesByComposer,
+  formFromPiece,
+  parseDuration,
+  parsePartRows,
+  partsMissingLink,
+  pieceFromForm,
+  type ParsedParts,
+  type PartRowError,
+  type PieceForm,
+  type PieceResult,
+} from './library';
