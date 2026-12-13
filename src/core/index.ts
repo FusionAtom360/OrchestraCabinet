@@ -31,3 +31,5 @@ export {
   type PieceResult,
 } from './library';
 export * from './calendar';
+export * from './peopleImport';
+export { parseCsv, readSpreadsheet, readXlsx, type SheetRows } from './spreadsheet';

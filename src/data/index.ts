@@ -14,7 +14,13 @@ export {
 } from './historyLog';
 export { addUser, changeRole, listUsers, removeUser, USER_LIMIT } from './users';
 export { loadTemplateFile } from './templateFiles';
-export { listPeople, PEOPLE_LIMIT, savePerson } from './people';
+export {
+  listPeople,
+  PEOPLE_LIMIT,
+  savePeopleImport,
+  savePerson,
+  type ImportOutcome,
+} from './people';
 export {
   listParts,
   listPieces,

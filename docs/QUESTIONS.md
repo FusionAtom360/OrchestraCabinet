@@ -191,3 +191,5 @@ For the fixture, I would test with a generated .xlsx from the dummy people (and 
 Recommendation: option 1 with the generated fixture; it needs no exception and keeps the tree small. Option 2 if you prefer a maintained parser and approve BlueOak for this one package.
 
 Needed from you: which parser option, and whether a generated fixture is acceptable for T-202's Done-when until the real file arrives. Nothing for T-202 has been written or committed beyond this note.
+
+**Answered 2026-12-13:** option 1 (`fflate` plus a small hand-written .xlsx reader, no license exception), tested with a generated .xlsx and CSV. The check against the real G-3 `Orchestra_List.xlsx` stays an owner step (see PROGRESS, T-202).

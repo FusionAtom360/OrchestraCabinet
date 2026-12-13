@@ -19,3 +19,4 @@
 | @testing-library/user-event | 14.6 | MIT | Typing and clicking in component tests | T-102 |
 | @fontsource/roboto, @fontsource/crimson-text | 5.3, 5.3 | OFL-1.1 | Self-hosted brand fonts for the UI and headings (Q-004 option 1) | T-104 |
 | axe-core (dev only, D-004) | 4.14 | MPL-2.0 | Accessibility tests in vitest and Playwright, used directly with no wrapper | T-104 |
+| fflate | 0.8.4 | MIT | Unzips .xlsx files for the spreadsheet import in src/core (Q-010 option 1; no dependencies of its own) | T-202 |

@@ -12,6 +12,7 @@ import {
   type PersonStatus,
 } from '../core';
 import { listPeople, savePerson } from '../data';
+import { PeopleImport } from './PeopleImport';
 
 const COLUMNS: readonly [PersonColumn, string][] = [
   ['displayName', 'Display name'],
@@ -48,6 +49,7 @@ export function PeopleScreen() {
     primaryInstrument: '',
   });
 
+  const [reloads, setReloads] = useState(0);
   useEffect(() => {
     let live = true;
     listPeople().then(
@@ -57,7 +59,7 @@ export function PeopleScreen() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [reloads]);
 
   const shown = useMemo(
     () => (rows ? sortPeople(filterPeople(rows, filter), sort.key, sort.direction) : []),
@@ -165,6 +167,8 @@ export function PeopleScreen() {
         </div>
         <button type="submit">Add person</button>
       </form>
+
+      {rows && <PeopleImport people={rows} onSaved={() => setReloads((n) => n + 1)} />}
 
       <div className="history-filters">
         <div>
