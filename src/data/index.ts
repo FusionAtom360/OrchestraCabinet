@@ -25,3 +25,13 @@ export {
   type PartRow,
   type PieceRow,
 } from './library';
+export {
+  CONCERT_OPTION_LIMIT,
+  deleteEvent,
+  EVENT_READ_LIMIT,
+  listConcertEvents,
+  listConcertOptions,
+  listEventsInRange,
+  saveEvent,
+  type ConcertOption,
+} from './events';

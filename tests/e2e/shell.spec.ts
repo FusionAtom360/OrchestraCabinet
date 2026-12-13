@@ -13,6 +13,7 @@ const SCREENS = [
   ['People', '#/people'],
   ['Library', '#/library'],
   ['Concerts', '#/concerts'],
+  ['Calendar', '#/calendar'],
   ['Generators', '#/generators'],
   ['Sign-ups', '#/sign-ups'],
   ['History', '#/history'],
@@ -101,7 +102,7 @@ test.describe('app shell', () => {
     await signIn(page, 'shell-admin@example.com');
     await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    expect(await links.count()).toBe(8);
+    expect(await links.count()).toBe(9);
     await page
       .getByRole('banner')
       .getByRole('link', { name: /Orchestra Cabinet/ })

@@ -11,6 +11,11 @@ export const ROUTES: readonly Route[] = [
   { path: '/library', label: 'Library', description: 'Pieces and their parts.' },
   { path: '/concerts', label: 'Concerts', description: 'Concerts, seating and assignments.' },
   {
+    path: '/calendar',
+    label: 'Calendar',
+    description: 'Concerts, rehearsals, sectionals and deadlines.',
+  },
+  {
     path: '/generators',
     label: 'Generators',
     description: 'Stand cards, labels, diagrams and programs.',
@@ -29,7 +34,7 @@ export interface NavGroup {
 /** The sidebar order. Every route appears in exactly one group (AppShell.test.tsx checks it). */
 export const NAV_GROUPS: readonly NavGroup[] = [
   { paths: ['/'] },
-  { label: 'Source of truth', paths: ['/people', '/library', '/concerts'] },
+  { label: 'Source of truth', paths: ['/people', '/library', '/concerts', '/calendar'] },
   { label: 'Outputs', paths: ['/generators'] },
   { paths: ['/sign-ups'] },
   { paths: ['/history'] },
