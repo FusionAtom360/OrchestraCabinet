@@ -7,6 +7,7 @@ export { PeopleScreen } from './PeopleScreen';
 export { LibraryScreen } from './LibraryScreen';
 export { NoAccessScreen } from './NoAccessScreen';
 export { PlaceholderScreen } from './PlaceholderScreen';
+export { HiringScreen } from './HiringScreen';
 export { SeatingScreen } from './SeatingScreen';
 export { SignInScreen } from './SignInScreen';
 export { useRoute } from './useRoute';
