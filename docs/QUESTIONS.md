@@ -173,3 +173,21 @@ Recommendation: option 2, because it keeps the redundancy and still shows the te
 Needed from you: which option. Nothing for T-153 has been committed; the new tests are in the working tree (`tests/rules/strangers.test.ts`, `src/data/history.test.ts`).
 
 **Answered 2026-12-12:** option 2 (prove the bite with a hand-built batch and all three `isAllowed()` checks removed together).
+
+## Q-010 (T-202): The obvious .xlsx parser fails the license check, and the G-3 file does not exist
+
+**Parser.** T-202 must read .xlsx in the browser. I tried `read-excel-file` 9.3.26 (MIT). It pulls in `unzipper-esm`, which pulls in `graceful-fs` 4.2.12 (BlueOak-1.0.0). `pnpm licenses:check` then fails: "graceful-fs: BlueOak-1.0.0 is not allowed for production dependencies" (D-001 allows BlueOak for dev tooling only). I reverted the install; nothing is committed. Other well-known parsers are worse: SheetJS `xlsx` on npm is stale and has known vulnerabilities, and `exceljs` is large.
+
+**Fixture.** The Done-when says "importing the G-3 `Orchestra_List.xlsx` fixture". D-005 says no G-3 file exists yet and T-202's check needs the real file. Until then I can only test with an .xlsx built from `fixtures/dummy` people.
+
+Options:
+
+1. **`fflate` (MIT, no dependencies) plus a small hand-written .xlsx reader.** An .xlsx is a zip of XML. `fflate` unzips it and about 80 lines in src/core read `sharedStrings.xml` and the first sheet's cells. CSV uses the same row model. No licence exception. Cost: I own the reader; it handles plain tables (strings, numbers, shared strings), not formulas, dates stored as numbers beyond a basic conversion, or merged cells. That fits a roster list.
+2. **Keep `read-excel-file` and add a D-xxx exception for `graceful-fs` (BlueOak-1.0.0, a permissive license) in the license check.** Least code. Cost: needs your approval and a change to scripts/license-check.ts, and the dependency tree is larger.
+3. **CSV only for now.** Cost: deviates from the task ("upload .xlsx or .csv") and the spec ("Excel import").
+
+For the fixture, I would test with a generated .xlsx from the dummy people (and a CSV), and leave the real `Orchestra_List.xlsx` check as an owner step once G-3 is provided.
+
+Recommendation: option 1 with the generated fixture; it needs no exception and keeps the tree small. Option 2 if you prefer a maintained parser and approve BlueOak for this one package.
+
+Needed from you: which parser option, and whether a generated fixture is acceptable for T-202's Done-when until the real file arrives. Nothing for T-202 has been written or committed beyond this note.
