@@ -23,6 +23,9 @@ export const PROD_LICENSES = [
 const DEV_EXTRA_LICENSES = ['BlueOak-1.0.0', 'CC-BY-4.0'];
 const isLightningcss = (name: string) =>
   name === 'lightningcss' || name.startsWith('lightningcss-');
+// D-013: pako (zlib port used by pdf-lib) is (MIT AND Zlib). Zlib is permissive; allowed for pako only.
+const isPakoException = (name: string, license: string) =>
+  name === 'pako' && license === '(MIT AND Zlib)';
 const isMplDevException = (name: string) => isLightningcss(name) || name === 'axe-core';
 
 /** True when an SPDX id or expression (with OR, AND and parentheses) is covered by `allowed`. */
@@ -66,10 +69,12 @@ export function checkLicenses(prod: LicenseReport, all: LicenseReport): string[]
   for (const [license, packages] of Object.entries(all)) {
     for (const { name } of packages) {
       const isProd = prodNames.has(name);
-      const ok = isProd
-        ? isAllowed(license, PROD_LICENSES)
-        : isAllowed(license, [...PROD_LICENSES, ...DEV_EXTRA_LICENSES]) ||
-          (license === 'MPL-2.0' && isMplDevException(name));
+      const ok = isPakoException(name, license)
+        ? true
+        : isProd
+          ? isAllowed(license, PROD_LICENSES)
+          : isAllowed(license, [...PROD_LICENSES, ...DEV_EXTRA_LICENSES]) ||
+            (license === 'MPL-2.0' && isMplDevException(name));
       if (!ok)
         violations.push(
           `${name}: ${license} is not allowed for ${isProd ? 'production' : 'dev'} dependencies`,
