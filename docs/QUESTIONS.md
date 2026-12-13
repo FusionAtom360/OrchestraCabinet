@@ -193,3 +193,17 @@ Recommendation: option 1 with the generated fixture; it needs no exception and k
 Needed from you: which parser option, and whether a generated fixture is acceptable for T-202's Done-when until the real file arrives. Nothing for T-202 has been written or committed beyond this note.
 
 **Answered 2026-12-13:** option 1 (`fflate` plus a small hand-written .xlsx reader, no license exception), tested with a generated .xlsx and CSV. The check against the real G-3 `Orchestra_List.xlsx` stays an owner step (see PROGRESS, T-202).
+
+## Q-011 (T-301): pdf-lib pulls in `pako`, whose license `(MIT AND Zlib)` fails the license check
+
+I added `pdf-lib` 1.17.1, `@pdf-lib/fontkit` 1.1.1 (both MIT) and, dev only, `pdfjs-dist` 6.5 (Apache-2.0, for the text extract in the golden harness). `pnpm licenses:check` then fails: "pako: (MIT AND Zlib) is not allowed for production dependencies". `pako` 1.0.11 is a dependency of pdf-lib, `@pdf-lib/standard-fonts` and `@pdf-lib/fontkit`, so any pdf-lib route needs it. The Zlib license is a short permissive license (the same terms as the zlib library). Nothing else failed. I reverted the installs; nothing for T-301 is written or committed.
+
+Options:
+
+1. **Allow `Zlib` in `PROD_LICENSES` in scripts/license-check.ts, recorded as a new decision (D-013).** `(MIT AND Zlib)` needs both ids allowed, and Zlib is permissive with no copyleft or notice-in-UI requirement. Cost: one owner-approved change to the license rules.
+2. **Allow `pako` by name only (like the lightningcss and axe-core exceptions).** Narrower than option 1 but the same practical effect. Cost: a per-package exception to maintain.
+3. **A different PDF library.** The spec names pdf-lib; alternatives (jsPDF, pdfkit) bring their own dependency trees and I have not checked their licenses. Cost: deviates from the spec's stack and the Done-when's "parsing the PDF" tests, probably more work and more risk.
+
+Recommendation: option 2 (allow `pako` by name with a D-013 entry), since it keeps the rule strict for everything else. Option 1 is equally safe if you would rather approve the license.
+
+Needed from you: which option. When answered I will continue T-301 with pdf-lib, fontkit and pdfjs-dist (dev) and add them to docs/DEPENDENCIES.md.
