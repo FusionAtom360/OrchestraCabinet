@@ -1,6 +1,7 @@
 export { AdminScreen } from './AdminScreen';
 export { AppShell } from './AppShell';
 export { CalendarScreen } from './CalendarScreen';
+export { ConcertsScreen } from './ConcertsScreen';
 export { HistoryScreen } from './HistoryScreen';
 export { PeopleScreen } from './PeopleScreen';
 export { LibraryScreen } from './LibraryScreen';

@@ -31,3 +31,4 @@ export {
   type PieceResult,
 } from './library';
 export * from './calendar';
+export * from './concerts';
