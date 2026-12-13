@@ -15,3 +15,4 @@ export {
   base64ByteLength,
   templateFileError,
 } from './templateFile';
+export * from './calendar';

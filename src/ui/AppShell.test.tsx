@@ -55,6 +55,7 @@ describe('app shell', () => {
       'People',
       'Library',
       'Concerts',
+      'Calendar',
       'Generators',
       'Sign-ups',
       'History',
@@ -70,7 +71,7 @@ describe('app shell', () => {
       within(source)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['People', 'Library', 'Concerts']);
+    ).toEqual(['People', 'Library', 'Concerts', 'Calendar']);
     const outputs = within(nav).getByRole('list', { name: 'Outputs' });
     expect(
       within(outputs)

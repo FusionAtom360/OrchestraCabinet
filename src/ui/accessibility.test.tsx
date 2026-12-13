@@ -22,6 +22,11 @@ vi.mock('../data', () => ({
   listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
   revertEntry: vi.fn(),
   HISTORY_PAGE_SIZE: 50,
+  listEventsInRange: vi.fn().mockResolvedValue([]),
+  listConcertOptions: vi.fn().mockResolvedValue([]),
+  listConcertEvents: vi.fn().mockResolvedValue([]),
+  saveEvent: vi.fn(),
+  deleteEvent: vi.fn(),
 }));
 
 // jsdom has no layout, so colour contrast is checked in the browser test (tests/e2e/shell.spec.ts)
