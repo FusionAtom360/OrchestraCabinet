@@ -15,6 +15,11 @@ vi.mock('../data', () => ({
   listChairs: () => Promise.resolve([]),
   saveChair: vi.fn(),
   copySeatingBetween: vi.fn(),
+  listPieces: () => Promise.resolve([]),
+  listParts: () => Promise.resolve([]),
+  listAssignments: () => Promise.resolve([]),
+  saveAssignment: vi.fn(),
+  removeAssignment: vi.fn(),
   savePerson: vi.fn(),
   subscribeSession: (cb: (state: SessionState) => void) => {
     data.emit = cb;

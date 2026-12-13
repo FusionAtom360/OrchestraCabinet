@@ -9,6 +9,7 @@ import {
   PeopleScreen,
   PlaceholderScreen,
   SeatingScreen,
+  AssignmentsScreen,
   SignInScreen,
   useRoute,
   useSession,
@@ -41,6 +42,8 @@ export function App() {
             <ConcertsScreen />
           ) : route.path === '/seating' ? (
             <SeatingScreen />
+          ) : route.path === '/assignments' ? (
+            <AssignmentsScreen />
           ) : route.path === '/library' ? (
             <LibraryScreen />
           ) : route.path === '/admin' && session.user.role === 'admin' ? (
