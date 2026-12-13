@@ -102,12 +102,12 @@ test.describe('app shell', () => {
     await signIn(page, 'shell-admin@example.com');
     await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    expect(await links.count()).toBe(9);
+    expect(await links.count()).toBe(10);
     await page
       .getByRole('banner')
       .getByRole('link', { name: /Orchestra Cabinet/ })
       .focus();
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await page.keyboard.press('Tab');
       const outline = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;

@@ -32,3 +32,4 @@ export {
 } from './library';
 export * from './calendar';
 export * from './concerts';
+export * from './seating';
