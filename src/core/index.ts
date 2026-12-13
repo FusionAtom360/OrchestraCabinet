@@ -16,3 +16,17 @@ export {
   templateFileError,
 } from './templateFile';
 export * from './people';
+export {
+  EMPTY_PIECE_FORM,
+  durationText,
+  filterPiecesByComposer,
+  formFromPiece,
+  parseDuration,
+  parsePartRows,
+  partsMissingLink,
+  pieceFromForm,
+  type ParsedParts,
+  type PartRowError,
+  type PieceForm,
+  type PieceResult,
+} from './library';

@@ -15,3 +15,13 @@ export {
 export { addUser, changeRole, listUsers, removeUser, USER_LIMIT } from './users';
 export { loadTemplateFile } from './templateFiles';
 export { listPeople, PEOPLE_LIMIT, savePerson } from './people';
+export {
+  listParts,
+  listPieces,
+  PART_LIMIT,
+  PIECE_LIMIT,
+  savePart,
+  savePiece,
+  type PartRow,
+  type PieceRow,
+} from './library';
