@@ -1,6 +1,7 @@
 export { AdminScreen } from './AdminScreen';
 export { AppShell } from './AppShell';
 export { HistoryScreen } from './HistoryScreen';
+export { PeopleScreen } from './PeopleScreen';
 export { NoAccessScreen } from './NoAccessScreen';
 export { PlaceholderScreen } from './PlaceholderScreen';
 export { SignInScreen } from './SignInScreen';

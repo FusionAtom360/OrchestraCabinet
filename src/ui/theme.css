@@ -430,3 +430,20 @@ label {
   text-align: left;
   vertical-align: top;
 }
+
+/* People grid (T-201): wide spreadsheet-style table that scrolls sideways on small screens. */
+.people-grid {
+  overflow-x: auto;
+}
+.people-grid input:not([type='checkbox']),
+.people-grid select {
+  width: 100%;
+  min-width: 8rem;
+}
+.people-grid th button {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+.people-inactive {
+  opacity: 0.75;
+}

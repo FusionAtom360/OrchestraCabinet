@@ -10,6 +10,8 @@ const data = vi.hoisted(() => ({
 
 vi.mock('../data', () => ({
   describeAuthError: () => '',
+  listPeople: () => Promise.resolve([]),
+  savePerson: vi.fn(),
   subscribeSession: (cb: (state: SessionState) => void) => {
     data.emit = cb;
     return () => {
