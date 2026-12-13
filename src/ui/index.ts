@@ -11,3 +11,4 @@ export { SeatingScreen } from './SeatingScreen';
 export { SignInScreen } from './SignInScreen';
 export { useRoute } from './useRoute';
 export { useSession } from './useSession';
+export { AssignmentsScreen } from './AssignmentsScreen';

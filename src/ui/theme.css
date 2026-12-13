@@ -552,3 +552,27 @@ label {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+.assign-scroll {
+  overflow-x: auto;
+}
+
+.assign-grid select {
+  max-width: 14rem;
+}
+
+.assign-small {
+  font-size: 0.8125rem;
+  padding: 0.125rem var(--space-2);
+}
+
+.assign-flag {
+  margin: var(--space-1) 0 0;
+  font-size: 0.8125rem;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.assign-flag::before {
+  content: '\26A0\00a0';
+}

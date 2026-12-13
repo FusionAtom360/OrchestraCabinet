@@ -12,6 +12,11 @@ export const ROUTES: readonly Route[] = [
   { path: '/concerts', label: 'Concerts', description: 'Concerts, seating and assignments.' },
   { path: '/seating', label: 'Seating', description: 'Chairs by section and who sits in each.' },
   {
+    path: '/assignments',
+    label: 'Assignments',
+    description: 'The part each chair plays in each piece.',
+  },
+  {
     path: '/calendar',
     label: 'Calendar',
     description: 'Concerts, rehearsals, sectionals and deadlines.',
@@ -37,7 +42,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { paths: ['/'] },
   {
     label: 'Source of truth',
-    paths: ['/people', '/library', '/concerts', '/seating', '/calendar'],
+    paths: ['/people', '/library', '/concerts', '/seating', '/assignments', '/calendar'],
   },
   { label: 'Outputs', paths: ['/generators'] },
   { paths: ['/sign-ups'] },
