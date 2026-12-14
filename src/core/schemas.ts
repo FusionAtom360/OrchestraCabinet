@@ -40,6 +40,8 @@ export const pieceSchema = z.object({
   durationSeconds: z.number().int().min(1).optional(),
   instrumentation: optionalText,
   availableParts: z.array(text).default([]),
+  // Absent means active. An inactive piece drops out of pickers but keeps its history.
+  active: z.boolean().optional(),
 });
 
 // Stored at pieces/{id}/parts.
@@ -48,6 +50,7 @@ export const partSchema = z.object({
   number: count.optional(),
   oneDriveLink: httpsUrl.optional(),
   pageCount: count.optional(),
+  active: z.boolean().optional(),
 });
 
 export const concertSchema = z.object({

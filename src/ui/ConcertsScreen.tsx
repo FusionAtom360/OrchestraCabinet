@@ -4,6 +4,7 @@ import {
   concertFromForm,
   formFromConcert,
   formatConcertWhen,
+  isActive,
   moveItem,
   programFromItems,
   programItems,
@@ -329,7 +330,7 @@ export function ConcertsScreen() {
   }
 
   const used = new Set(selected?.programOrder ?? []);
-  const available = pieces.filter((p) => !used.has(p.id));
+  const available = pieces.filter((p) => !used.has(p.id) && isActive(p));
   const hasIntermission = items.some((i) => i.kind === 'intermission');
 
   return (

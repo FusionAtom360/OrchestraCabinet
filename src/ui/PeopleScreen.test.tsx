@@ -2,7 +2,11 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PeopleScreen } from './PeopleScreen';
 
-const data = vi.hoisted(() => ({ listPeople: vi.fn(), savePerson: vi.fn() }));
+const data = vi.hoisted(() => ({
+  listPeople: vi.fn(),
+  savePerson: vi.fn(),
+  deletePerson: vi.fn(),
+}));
 vi.mock('../data', () => data);
 
 const base = { firstName: 'Ann', lastName: 'Lee', status: 'student', active: true } as const;
@@ -36,6 +40,32 @@ const names = () =>
   screen.getAllByLabelText(/^Display name for /).map((i) => (i as HTMLInputElement).value);
 
 describe('People screen', () => {
+  it('blocks deleting a person a concert uses and lists where', async () => {
+    data.deletePerson.mockResolvedValue({
+      ok: false,
+      blocked: {
+        title: 'Ann Lee is used by 1 concert, so it cannot be deleted.',
+        lines: ['Fall: seated in Horn 3'],
+        hint: 'Mark it inactive instead. It drops out of pickers and keeps its history.',
+      },
+    });
+    render(<PeopleScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Ann Lee' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('cannot be deleted');
+    expect(alert).toHaveTextContent('Fall: seated in Horn 3');
+    expect(screen.getByLabelText('Display name for Ann Lee')).toBeInTheDocument();
+  });
+
+  it('removes an unused person from the grid after deleting', async () => {
+    data.deletePerson.mockResolvedValue({ ok: true });
+    render(<PeopleScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete Ann Lee' }));
+    await screen.findByText('Deleted Ann Lee.');
+    expect(data.deletePerson).toHaveBeenCalledWith('p1', 'Ann Lee');
+    expect(names()).toEqual(['Bo Pro']);
+  });
+
   it('lists active people and hides inactive ones until asked', async () => {
     render(<PeopleScreen />);
     await screen.findByLabelText('Display name for Ann Lee');

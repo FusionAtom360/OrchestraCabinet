@@ -6,12 +6,14 @@ import {
   instrumentsOf,
   newPersonFrom,
   sortPeople,
+  type BlockedMessage,
   type PeopleFilter,
   type PersonColumn,
   type PersonRow,
   type PersonStatus,
 } from '../core';
-import { listPeople, savePerson } from '../data';
+import { deletePerson, listPeople, savePerson } from '../data';
+import { BlockedNotice } from './BlockedNotice';
 import { PeopleImport } from './PeopleImport';
 
 const COLUMNS: readonly [PersonColumn, string][] = [
@@ -42,6 +44,7 @@ export function PeopleScreen() {
   });
   const [notice, setNotice] = useState('');
   const [problem, setProblem] = useState('');
+  const [blocked, setBlocked] = useState<BlockedMessage | null>(null);
   const [draft, setDraft] = useState({
     firstName: '',
     lastName: '',
@@ -89,6 +92,24 @@ export function PeopleScreen() {
     return true;
   }
 
+  /** Deletes only a person no concert uses; otherwise says where they are used. */
+  async function remove(row: PersonRow) {
+    setNotice('');
+    setProblem('');
+    setBlocked(null);
+    try {
+      const result = await deletePerson(row.id, row.displayName);
+      if (!result.ok) {
+        setBlocked(result.blocked);
+        return;
+      }
+      setRows((all) => all?.filter((r) => r.id !== row.id) ?? all);
+      setNotice(`Deleted ${row.displayName}.`);
+    } catch {
+      setProblem(`Could not delete ${row.displayName}. Check your connection and try again.`);
+    }
+  }
+
   async function add(event: FormEvent) {
     event.preventDefault();
     setNotice('');
@@ -120,6 +141,7 @@ export function PeopleScreen() {
     <>
       <h1>People</h1>
       <p>Change a cell and move on to save it. Every change is kept in History.</p>
+      {blocked && <BlockedNotice blocked={blocked} />}
 
       <form
         className="history-filters"
@@ -249,11 +271,12 @@ export function PeopleScreen() {
                       </button>
                     </th>
                   ))}
+                  <th scope="col">Delete</th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((r) => (
-                  <PersonLine key={r.id} row={r} onEdit={edit} />
+                  <PersonLine key={r.id} row={r} onEdit={edit} onDelete={remove} />
                 ))}
               </tbody>
             </table>
@@ -267,9 +290,11 @@ export function PeopleScreen() {
 function PersonLine({
   row,
   onEdit,
+  onDelete,
 }: {
   row: PersonRow;
   onEdit: (row: PersonRow, field: PersonColumn, value: string | boolean) => Promise<boolean>;
+  onDelete: (row: PersonRow) => void;
 }) {
   return (
     <tr className={row.active ? undefined : 'people-inactive'}>
@@ -314,6 +339,15 @@ function PersonLine({
           </td>
         );
       })}
+      <td>
+        <button
+          type="button"
+          aria-label={`Delete ${row.displayName}`}
+          onClick={() => onDelete(row)}
+        >
+          Delete
+        </button>
+      </td>
     </tr>
   );
 }

@@ -37,4 +37,5 @@ export { parseCsv, readSpreadsheet, readXlsx, type SheetRows } from './spreadshe
 export * from './seating';
 export * from './assignments';
 export * from './folderPrintList';
+export * from './safeDelete';
 export * from './hiringNeeds';

@@ -5,6 +5,7 @@ export type AssignmentRow = Assignment & { id: string };
 export interface PartOption {
   id: string;
   name: string;
+  active?: boolean;
 }
 export interface PiecePartOptions {
   id: string;
