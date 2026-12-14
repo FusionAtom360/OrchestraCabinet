@@ -8,6 +8,7 @@ export { LibraryScreen } from './LibraryScreen';
 export { NoAccessScreen } from './NoAccessScreen';
 export { PlaceholderScreen } from './PlaceholderScreen';
 export { HiringScreen } from './HiringScreen';
+export { HomeScreen } from './HomeScreen';
 export { SeatingScreen } from './SeatingScreen';
 export { SignInScreen } from './SignInScreen';
 export { useRoute } from './useRoute';

@@ -42,6 +42,7 @@ const SHAPES: Shape[] = [
   { fn: 'validStagePlan', schema: s.stagePlanSchema },
   // fileBase64 is accepted by the schema only to be refused; it is never in a stored record.
   { fn: 'validTemplate', schema: s.templateSchema, notStored: ['fileBase64'] },
+  { fn: 'validPinnedLinks', schema: s.pinnedLinksSchema },
 ];
 
 type Field = { _zod: { optin?: string; def: { type: string } } };
@@ -77,6 +78,7 @@ describe('firestore.rules wiring', () => {
     ['signupSheets', 'validSignupSheet'],
     ['stagePlans', 'validStagePlan'],
     ['templates', 'validTemplate'],
+    ['settings', 'validPinnedLinks'],
   ])('creates and updates in %s check %s', (col, fn) => {
     const q = col.startsWith("'") ? col : `'${col}'`;
     const line = rules.split('\n').find((l) => l.includes(`loggedWrite(${q},`));
@@ -92,7 +94,7 @@ describe('firestore.rules wiring', () => {
 
 describe('the schema types are the ones the rules list checks', () => {
   it('has a schema for every source-of-truth collection above', () => {
-    expect(SHAPES).toHaveLength(10);
+    expect(SHAPES).toHaveLength(11);
     expect((s.userSchema as unknown as ZodType) !== undefined).toBe(true);
   });
 });

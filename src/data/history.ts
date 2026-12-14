@@ -17,6 +17,7 @@ const TOP_LEVEL = [
   'signupSheets',
   'stagePlans',
   'templates',
+  'settings',
 ] as const;
 const SUBCOLLECTIONS = [/^pieces\/[^/]+\/parts$/, /^concerts\/[^/]+\/(chairs|assignments)$/];
 

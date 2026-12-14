@@ -21,5 +21,6 @@ export function validFor(collection: string): Rec {
   if (collection === 'signupSheets') return { ...v.validSignupSheet };
   if (collection === 'stagePlans') return { ...v.validStagePlan };
   if (collection === 'templates') return { ...layoutTemplate };
+  if (collection === 'settings') return { links: [] };
   throw new Error(`No valid record for ${collection}`);
 }

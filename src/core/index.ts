@@ -39,3 +39,4 @@ export * from './assignments';
 export * from './folderPrintList';
 export * from './safeDelete';
 export * from './hiringNeeds';
+export * from './home';

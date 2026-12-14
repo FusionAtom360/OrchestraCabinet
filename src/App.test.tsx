@@ -24,6 +24,7 @@ vi.mock('./data', async () => {
     signOutUser: data.signOutUser,
     listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
     revertEntry: vi.fn(),
+    loadHome: () => new Promise(() => {}),
     HISTORY_PAGE_SIZE: 50,
     get isConfigured() {
       return data.isConfigured;

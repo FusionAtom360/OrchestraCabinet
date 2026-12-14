@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { normalizeEmail, type AppUser, type UserRole } from '../core';
+import { PinnedLinksEditor } from './PinnedLinksEditor';
 import { addUser, changeRole, listUsers, removeUser } from '../data';
 
 const ROLES: readonly [UserRole, string][] = [
@@ -141,6 +142,7 @@ export function AdminScreen({ user }: { user: AppUser }) {
           </tbody>
         </table>
       )}
+      <PinnedLinksEditor />
     </>
   );
 }

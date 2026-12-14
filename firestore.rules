@@ -270,6 +270,24 @@ service cloud.firestore {
         && d.positions is list;
     }
 
+    // Settings are admin-only (T-212): one record, settings/pinnedLinks, the external links pinned
+    // on Home. The list holds at most 10 entries; each entry's https URL is checked in the app.
+    function validPinnedLinks() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['links', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && d.keys().hasAll(['links', 'updatedBy', 'updatedAt', 'lastHistoryId'])
+        && editorFieldsOk(d)
+        && d.links is list
+        && d.links.size() <= 10;
+    }
+
+    match /settings/{id} {
+      allow read: if isAllowed();
+      allow create, update: if isAdmin() && id == 'pinnedLinks'
+        && loggedWrite('settings', id) && validPinnedLinks();
+      allow delete: if isAdmin() && id == 'pinnedLinks' && loggedDelete('settings', id);
+    }
+
     match /people/{id} {
       allow read: if isAllowed();
       allow create, update: if loggedWrite('people', id) && validPerson();

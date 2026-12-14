@@ -41,7 +41,9 @@ export {
   saveEvent,
   type ConcertOption,
 } from './events';
-export { CONCERT_LIMIT, listConcerts, saveConcert } from './concerts';
+export { CONCERT_LIMIT, getNextConcertFrom, listConcerts, saveConcert } from './concerts';
+export { getPinnedLinks, savePinnedLinks } from './settings';
+export { loadHome, loadHomeFrom, type HomeData } from './home';
 export { CHAIR_LIMIT, copySeatingBetween, listChairs, saveChair } from './seating';
 export { ASSIGNMENT_LIMIT, listAssignments, removeAssignment, saveAssignment } from './assignments';
 export { deletePart, deletePerson, deletePiece, type DeleteResult } from './safeDelete';

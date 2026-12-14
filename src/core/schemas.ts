@@ -139,6 +139,11 @@ export const templateSchema = z
     message: 'A file needs its size, and a size needs its file',
   });
 
+// Stored at settings/pinnedLinks (admins only): the external links pinned on the Home screen.
+export const pinnedLinksSchema = z.object({
+  links: z.array(z.object({ label: text, url: httpsUrl })).max(10),
+});
+
 // Stored at users/{email}.
 export const userSchema = z.object({
   email: z.email(),
@@ -170,5 +175,6 @@ export type CalendarEvent = z.infer<typeof eventSchema>;
 export type SignupSheet = z.infer<typeof signupSheetSchema>;
 export type StagePlan = z.infer<typeof stagePlanSchema>;
 export type Template = z.infer<typeof templateSchema>;
+export type PinnedLinks = z.infer<typeof pinnedLinksSchema>;
 export type AppUser = z.infer<typeof userSchema>;
 export type HistoryEntry = z.infer<typeof historySchema>;

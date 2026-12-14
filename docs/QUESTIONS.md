@@ -209,3 +209,21 @@ Recommendation: option 2 (allow `pako` by name with a D-013 entry), since it kee
 Needed from you: which option. When answered I will continue T-301 with pdf-lib, fontkit and pdfjs-dist (dev) and add them to docs/DEPENDENCIES.md.
 
 **Answered 2026-12-13:** option 2 (allow `pako` by name, D-013).
+
+## Q-012 (T-212): Where do the home screen's pinned link URLs come from?
+
+T-212 asks for "pinned links (OneDrive Librarian folder, templates)". The spec names no collection or setting that holds a folder URL, and its open question (Access and ownership, last item) says it is not yet confirmed that the OneDrive library is a shared drive or what share links are allowed. Nothing in the repo contains the Librarian folder's URL. Rules allow writes only to the listed collections, so a new place for the URL needs a schema and rules change.
+
+Options:
+
+1. **A `settings` collection with one `pinnedLinks` record (label and https URL per link), editable by admins on the Admin screen, written through `writeWithHistory`.** Home reads it with one bounded `get`. The URL stays out of the code and a change is logged and revertible. Cost: a new collection (schema, rules, rules test, small Admin form) beyond T-212's "Build" list.
+2. **Constants in `src/core` (a `PINNED_LINKS` array).** Smallest change, no rules work. Cost: the owner must send the real URL now, and changing it needs a code change and a deploy, which non-technical cabinet members cannot do.
+3. **Pinned links hold only in-app links (Library, Generators/templates) plus a Librarian-folder link taken from a field on the user's own browser.** Not recommended: each person would have to paste it separately.
+
+For "templates" under any option, I would link to the in-app Generators screen, since templates live in Firestore, not OneDrive.
+
+Recommendation: option 1, because the URL is unknown today and must be changeable without a deploy. The query budget still holds: events in the next 14 days (1), the next concert (2), its chairs (3), assignments (4), people (5), plus parts per program piece and the pinned-link read would exceed 5 unless the warning inputs are cut down, so I would also need your OK to cache the pinned links in the first query batch or to count the warning inputs as one bounded query each. Please confirm option and, for option 2, send the URL.
+
+Needed from you: which option, and the OneDrive Librarian folder URL (or "placeholder for now"). Nothing for T-212 has been written. No code changed.
+
+**Answered 2026-12-13:** (1) option 1: an admin-editable `settings` collection with one `pinnedLinks` record (label and https URL), edited on the Admin screen and written through `writeWithHistory`; the Librarian URL starts as a placeholder; templates link to the in-app Generators screen. (2) The query cap counts one bounded query per collection; the cap in PLAN.md is amended to 8 (events, concerts, settings, chairs, assignments, people, pieces, parts) with D-014, awaiting owner approval; the Playwright test asserts exactly 8.
