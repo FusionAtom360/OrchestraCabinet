@@ -3,6 +3,7 @@ import {
   AppShell,
   CalendarScreen,
   ConcertsScreen,
+  HiringScreen,
   HistoryScreen,
   LibraryScreen,
   NoAccessScreen,
@@ -10,6 +11,7 @@ import {
   PlaceholderScreen,
   SeatingScreen,
   AssignmentsScreen,
+  PrintListScreen,
   SignInScreen,
   useRoute,
   useSession,
@@ -42,8 +44,12 @@ export function App() {
             <ConcertsScreen />
           ) : route.path === '/seating' ? (
             <SeatingScreen />
+          ) : route.path === '/hiring' ? (
+            <HiringScreen />
           ) : route.path === '/assignments' ? (
             <AssignmentsScreen />
+          ) : route.path === '/print-list' ? (
+            <PrintListScreen />
           ) : route.path === '/library' ? (
             <LibraryScreen />
           ) : route.path === '/admin' && session.user.role === 'admin' ? (

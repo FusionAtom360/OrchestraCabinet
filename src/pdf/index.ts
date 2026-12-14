@@ -6,3 +6,4 @@ export { drawTable, type TableColumn, type TableOptions, type TableResult } from
 export { drawLogo, embedRasterImage, parseSvgLogo, type SvgLogo } from './logo';
 export { listEmbeddedFonts, type EmbeddedFontInfo } from './inspect';
 export { renderSamplePdf } from './sample';
+export { renderFolderPrintListPdf, type PrintListPdfOptions } from './folderPrintListPdf';

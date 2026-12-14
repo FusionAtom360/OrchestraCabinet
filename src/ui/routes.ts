@@ -22,9 +22,19 @@ export const ROUTES: readonly Route[] = [
     description: 'Concerts, rehearsals, sectionals and deadlines.',
   },
   {
+    path: '/print-list',
+    label: 'Folder print list',
+    description: 'Which part goes in each folder, and the copies to print.',
+  },
+  {
     path: '/generators',
     label: 'Generators',
     description: 'Stand cards, labels, diagrams and programs.',
+  },
+  {
+    path: '/hiring',
+    label: 'Hiring needs',
+    description: 'Chairs with no person assigned, by section.',
   },
   { path: '/sign-ups', label: 'Sign-ups', description: 'Sign-up sheets for slots and events.' },
   { path: '/history', label: 'History', description: 'Who changed what, and when.' },
@@ -44,7 +54,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     label: 'Source of truth',
     paths: ['/people', '/library', '/concerts', '/seating', '/assignments', '/calendar'],
   },
-  { label: 'Outputs', paths: ['/generators'] },
+  { label: 'Outputs', paths: ['/print-list', '/generators', '/hiring'] },
   { paths: ['/sign-ups'] },
   { paths: ['/history'] },
   { paths: ['/admin'] },
