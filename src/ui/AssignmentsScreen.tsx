@@ -4,6 +4,7 @@ import {
   findAssignment,
   isWindBrass,
   parseCopies,
+  pickable,
   planFillDown,
   planSameAsChair,
   sharedWith,
@@ -74,7 +75,7 @@ export function AssignmentsScreen() {
           setColumns(
             shown.map((piece, i) => ({
               piece,
-              parts: (parts[i] ?? []).map((p) => ({ id: p.id, name: p.name })),
+              parts: (parts[i] ?? []).map((p) => ({ id: p.id, name: p.name, active: p.active })),
             })),
           );
           setAssignments(a);
@@ -252,7 +253,7 @@ export function AssignmentsScreen() {
                           onChange={(e) => void choosePart(chair, piece.id, e.target.value)}
                         >
                           <option value="">None</option>
-                          {parts.map((p) => (
+                          {pickable(parts, cell?.partId).map((p) => (
                             <option key={p.id} value={p.id}>
                               {p.name}
                             </option>

@@ -43,9 +43,5 @@ export {
 } from './events';
 export { CONCERT_LIMIT, listConcerts, saveConcert } from './concerts';
 export { CHAIR_LIMIT, copySeatingBetween, listChairs, saveChair } from './seating';
-export {
-  ASSIGNMENT_LIMIT,
-  listAssignments,
-  removeAssignment,
-  saveAssignment,
-} from './assignments';
+export { ASSIGNMENT_LIMIT, listAssignments, removeAssignment, saveAssignment } from './assignments';
+export { deletePart, deletePerson, deletePiece, type DeleteResult } from './safeDelete';

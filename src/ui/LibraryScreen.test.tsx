@@ -7,6 +7,8 @@ const data = vi.hoisted(() => ({
   listParts: vi.fn(),
   savePiece: vi.fn(),
   savePart: vi.fn(),
+  deletePiece: vi.fn(),
+  deletePart: vi.fn(),
 }));
 vi.mock('../data', () => data);
 
@@ -29,6 +31,42 @@ beforeEach(() => {
 });
 
 describe('Library screen', () => {
+  it('blocks deleting a used piece and shows where it is used', async () => {
+    data.deletePiece.mockResolvedValue({
+      ok: false,
+      blocked: {
+        title: 'New World is used by 1 concert, so it cannot be deleted.',
+        lines: ['Fall: in the program'],
+        hint: 'Mark it inactive instead. It drops out of pickers and keeps its history.',
+      },
+    });
+    render(<LibraryScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'New World' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete piece' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Fall: in the program');
+    expect(screen.getByRole('button', { name: 'New World' })).toBeInTheDocument();
+  });
+
+  it('deletes an unused piece and drops it from the list', async () => {
+    data.deletePiece.mockResolvedValue({ ok: true });
+    render(<LibraryScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Capriccio Italien' }));
+    data.listPieces.mockResolvedValue([piece('a', 'New World', 'Dvorak')]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Delete piece' }));
+    await screen.findByText('Deleted Capriccio Italien.');
+    expect(data.deletePiece).toHaveBeenCalledWith('b', 'Capriccio Italien');
+    expect(screen.queryByRole('button', { name: 'Capriccio Italien' })).not.toBeInTheDocument();
+  });
+
+  it('marks a piece inactive by saving active: false', async () => {
+    render(<LibraryScreen />);
+    await userEvent.click(await screen.findByRole('button', { name: 'New World' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark piece inactive' }));
+    await waitFor(() => expect(data.savePiece).toHaveBeenCalled());
+    expect(data.savePiece.mock.calls[0]?.[1]).toMatchObject({ active: false });
+  });
+
   it('filters the piece list by composer', async () => {
     render(<LibraryScreen />);
     expect(await screen.findByRole('button', { name: 'New World' })).toBeInTheDocument();

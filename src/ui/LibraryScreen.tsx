@@ -4,14 +4,26 @@ import {
   durationText,
   filterPiecesByComposer,
   formFromPiece,
+  isActive,
   parsePartRows,
   partsMissingLink,
   pieceFromForm,
+  type BlockedMessage,
   type Part,
   type Piece,
   type PieceForm,
 } from '../core';
-import { listParts, listPieces, savePart, savePiece, type PartRow, type PieceRow } from '../data';
+import {
+  deletePart,
+  deletePiece,
+  listParts,
+  listPieces,
+  savePart,
+  savePiece,
+  type PartRow,
+  type PieceRow,
+} from '../data';
+import { BlockedNotice } from './BlockedNotice';
 
 const FIELDS: readonly [keyof PieceForm, string][] = [
   ['title', 'Title'],
@@ -111,6 +123,7 @@ export function LibraryScreen() {
   const [notice, setNotice] = useState('');
   const [problem, setProblem] = useState('');
   const [saving, setSaving] = useState(false);
+  const [blocked, setBlocked] = useState<BlockedMessage | null>(null);
 
   const reloadPieces = useCallback(async () => {
     try {
@@ -147,6 +160,7 @@ export function LibraryScreen() {
     setPasteErrors([]);
     setNotice('');
     setProblem('');
+    setBlocked(null);
   }
 
   async function submitPiece(form: PieceForm): Promise<string[]> {
@@ -156,7 +170,11 @@ export function LibraryScreen() {
     );
     if (!result.ok) return result.errors;
     try {
-      const id = await savePiece(editing === 'edit' ? selectedId : null, result.data);
+      const keepFlag = editing === 'edit' && selected?.active === false ? { active: false } : {};
+      const id = await savePiece(editing === 'edit' ? selectedId : null, {
+        ...result.data,
+        ...keepFlag,
+      });
       setNotice(`Saved ${result.data.title}.`);
       setEditing(null);
       await reloadPieces();
@@ -171,6 +189,76 @@ export function LibraryScreen() {
   async function syncAvailable(piece: PieceRow, names: string[]) {
     await savePiece(piece.id, { ...plainPiece(piece), availableParts: names });
     await reloadPieces();
+  }
+
+  async function setPieceActive(piece: PieceRow, active: boolean) {
+    setNotice('');
+    setProblem('');
+    setBlocked(null);
+    try {
+      await savePiece(piece.id, { ...plainPiece(piece), active });
+      await reloadPieces();
+      setNotice(`${piece.title} is now ${active ? 'active' : 'inactive'}.`);
+    } catch {
+      setProblem(SAVE_FAILED);
+    }
+  }
+
+  async function removePiece(piece: PieceRow) {
+    setNotice('');
+    setProblem('');
+    setBlocked(null);
+    try {
+      const result = await deletePiece(piece.id, piece.title);
+      if (!result.ok) {
+        setBlocked(result.blocked);
+        return;
+      }
+      setSelectedId(null);
+      setParts(null);
+      await reloadPieces();
+      setNotice(`Deleted ${piece.title}.`);
+    } catch {
+      setProblem(SAVE_FAILED);
+    }
+  }
+
+  async function setPartActive(part: PartRow, active: boolean) {
+    if (!selected) return;
+    setNotice('');
+    setProblem('');
+    setBlocked(null);
+    const { id, ...data } = part;
+    try {
+      await savePart(selected.id, id, { ...data, active });
+      setParts(await listParts(selected.id));
+      setNotice(`${part.name} is now ${active ? 'active' : 'inactive'}.`);
+    } catch {
+      setProblem(SAVE_FAILED);
+    }
+  }
+
+  async function removePart(part: PartRow) {
+    if (!selected) return;
+    setNotice('');
+    setProblem('');
+    setBlocked(null);
+    try {
+      const result = await deletePart(selected.id, part.id, part.name);
+      if (!result.ok) {
+        setBlocked(result.blocked);
+        return;
+      }
+      const rows = await listParts(selected.id);
+      setParts(rows);
+      await syncAvailable(
+        selected,
+        rows.map((p) => p.name),
+      );
+      setNotice(`Deleted ${part.name}.`);
+    } catch {
+      setProblem(SAVE_FAILED);
+    }
   }
 
   async function addParts(event: FormEvent) {
@@ -241,6 +329,7 @@ export function LibraryScreen() {
       <p>Pieces and their parts. Each part shows whether it has a OneDrive link.</p>
       {notice && <p role="status">{notice}</p>}
       {problem && <p role="alert">{problem}</p>}
+      {blocked && <BlockedNotice blocked={blocked} />}
       {loadError && (
         <p role="alert">Could not load the library. Check your connection and try again.</p>
       )}
@@ -293,6 +382,7 @@ export function LibraryScreen() {
                     onClick={() => choose(p.id)}
                   >
                     {p.title}
+                    {isActive(p) ? '' : ' (inactive)'}
                   </button>
                 </th>
                 <td>{p.composer}</td>
@@ -315,6 +405,12 @@ export function LibraryScreen() {
           </p>
           <button type="button" onClick={() => setEditing('edit')}>
             Edit piece
+          </button>{' '}
+          <button type="button" onClick={() => void setPieceActive(selected, !isActive(selected))}>
+            {isActive(selected) ? 'Mark piece inactive' : 'Mark piece active'}
+          </button>{' '}
+          <button type="button" onClick={() => void removePiece(selected)}>
+            Delete piece
           </button>
           {editing === 'edit' && (
             <PieceFormView
@@ -341,12 +437,16 @@ export function LibraryScreen() {
                   <th scope="col">Pages</th>
                   <th scope="col">Digital copy</th>
                   <th scope="col">OneDrive link</th>
+                  <th scope="col">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {parts.map((part) => (
                   <tr key={part.id}>
-                    <th scope="row">{part.name}</th>
+                    <th scope="row">
+                      {part.name}
+                      {isActive(part) ? '' : ' (inactive)'}
+                    </th>
                     <td>{part.number ?? ''}</td>
                     <td>{part.pageCount ?? ''}</td>
                     <td>{part.oneDriveLink ? 'Has link' : 'No link'}</td>
@@ -356,6 +456,18 @@ export function LibraryScreen() {
                         part={part}
                         onSave={(link) => saveLink(part, link)}
                       />
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        onClick={() => void setPartActive(part, !isActive(part))}
+                      >
+                        {isActive(part) ? 'Mark inactive' : 'Mark active'}
+                        <span className="visually-hidden"> {part.name}</span>
+                      </button>{' '}
+                      <button type="button" onClick={() => void removePart(part)}>
+                        Delete<span className="visually-hidden"> {part.name}</span>
+                      </button>
                     </td>
                   </tr>
                 ))}

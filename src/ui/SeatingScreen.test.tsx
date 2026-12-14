@@ -62,6 +62,16 @@ async function open(name = 'Fall') {
 }
 
 describe('Seating screen', () => {
+  it('leaves an inactive person out of the seating picker', async () => {
+    await open();
+    const picker = screen.getByLabelText('Person for Horn 2');
+    const options = within(picker)
+      .getAllByRole('option')
+      .map((o) => o.textContent);
+    expect(options).toContain('Ann (Horn)');
+    expect(options).not.toContain('Cy (Horn)');
+  });
+
   it('shows chairs by section with student and professional marked and empty chairs', async () => {
     await open();
     const horn = within(screen.getByRole('table', { name: 'Horn chairs' }));
