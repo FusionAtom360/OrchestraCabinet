@@ -10,6 +10,7 @@ import {
   PlaceholderScreen,
   SeatingScreen,
   AssignmentsScreen,
+  PrintListScreen,
   SignInScreen,
   useRoute,
   useSession,
@@ -44,6 +45,8 @@ export function App() {
             <SeatingScreen />
           ) : route.path === '/assignments' ? (
             <AssignmentsScreen />
+          ) : route.path === '/print-list' ? (
+            <PrintListScreen />
           ) : route.path === '/library' ? (
             <LibraryScreen />
           ) : route.path === '/admin' && session.user.role === 'admin' ? (

@@ -102,7 +102,7 @@ test.describe('app shell', () => {
     await signIn(page, 'shell-admin@example.com');
     await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-    expect(await links.count()).toBe(11);
+    expect(await links.count()).toBe(12);
     await page
       .getByRole('banner')
       .getByRole('link', { name: /Orchestra Cabinet/ })
