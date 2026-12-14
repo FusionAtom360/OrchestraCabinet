@@ -62,6 +62,7 @@ describe('app shell', () => {
       'Calendar',
       'Folder print list',
       'Generators',
+      'Hiring needs',
       'Sign-ups',
       'History',
       'Admin',
@@ -82,7 +83,7 @@ describe('app shell', () => {
       within(outputs)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Folder print list', 'Generators']);
+    ).toEqual(['Folder print list', 'Generators', 'Hiring needs']);
     const hrefs = within(nav)
       .getAllByRole('link')
       .map((l) => l.getAttribute('href'));

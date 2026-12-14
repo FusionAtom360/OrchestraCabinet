@@ -3,6 +3,7 @@ import {
   AppShell,
   CalendarScreen,
   ConcertsScreen,
+  HiringScreen,
   HistoryScreen,
   LibraryScreen,
   NoAccessScreen,
@@ -43,6 +44,8 @@ export function App() {
             <ConcertsScreen />
           ) : route.path === '/seating' ? (
             <SeatingScreen />
+          ) : route.path === '/hiring' ? (
+            <HiringScreen />
           ) : route.path === '/assignments' ? (
             <AssignmentsScreen />
           ) : route.path === '/print-list' ? (
