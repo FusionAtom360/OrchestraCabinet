@@ -105,3 +105,12 @@ Answers Q-011. Approved by the owner on 2026-12-13.
 
 - pdf-lib and `@pdf-lib/fontkit` depend on `pako` 1.0.11, licensed `(MIT AND Zlib)`. The Zlib license is permissive.
 - `scripts/license-check.ts` allows that license for the package named `pako` only; every other package still has to match the permitted list. A test in `scripts/license-check.test.ts` covers both sides.
+
+## D-014 Home dashboard reads eight collections, not five (T-212)
+
+AWAITING OWNER APPROVAL. Answers Q-012 part 2; docs/PLAN.md T-212 now says 8 and the Playwright test asserts exactly 8. docs/SPEC.md is unchanged.
+
+- T-212 said "at most 5 queries". The home screen needs the next 14 days of events (1), the next concert (2), the pinned links (3), and, for the next concert's warnings from `folderPrintList`: chairs (4), assignments (5), people (6), pieces (7) and the parts of the program's pieces (8). Each is one bounded read of a collection, once, when Home opens. Parts live under each piece, so they are one read per piece in the program; they are counted once as "parts". With no upcoming concert Home reads 3.
+- No listeners: every read is a one-time `getDocs` / `getDoc`.
+- Reads per Home visit are about 1 + 1 + 1 + chairs (about 60) + assignments (hundreds) + people (60) + pieces + parts, a few hundred documents, far below the 50,000 per day Spark limit.
+- `settings` is a new collection holding only `settings/pinnedLinks`: readable by every signed-in allowlisted user, written only by admins, through `writeWithHistory`.

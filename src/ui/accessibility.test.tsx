@@ -32,6 +32,17 @@ vi.mock('../data', () => ({
   isConfigured: true,
   listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
   revertEntry: vi.fn(),
+  loadHome: () =>
+    Promise.resolve({
+      events: [{ id: 'e', type: 'rehearsal', date: new Date('2026-11-18T01:00:00Z') }],
+      deadlines: [{ label: 'Seating posted', date: new Date('2026-11-13T20:00:00Z') }],
+      concert: { id: 'c', title: 'Fall', startsAt: new Date('2026-12-06T03:30:00Z') },
+      warnings: [{ type: 'unassigned-chair', chairId: 'x', message: 'Horn 2 has no person.' }],
+      links: [{ label: 'OneDrive Librarian folder', url: 'https://example.org/f' }],
+      reads: [],
+    }),
+  getPinnedLinks: () => Promise.resolve([{ label: 'Folder', url: 'https://example.org/f' }]),
+  savePinnedLinks: vi.fn(),
   HISTORY_PAGE_SIZE: 50,
   listEventsInRange: vi.fn().mockResolvedValue([]),
   listConcertOptions: vi.fn().mockResolvedValue([]),

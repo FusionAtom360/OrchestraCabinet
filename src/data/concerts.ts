@@ -5,6 +5,7 @@ import {
   orderBy,
   query,
   Timestamp,
+  where,
   type Firestore,
 } from 'firebase/firestore';
 import { concertSchema, type Concert, type ConcertItem } from '../core';
@@ -45,6 +46,23 @@ export async function listConcertsFrom(db: Firestore): Promise<ConcertItem[]> {
 }
 
 export const listConcerts = () => listConcertsFrom(getDb());
+
+/** The first concert starting at or after `now`, or null. One read of at most one document. */
+export async function getNextConcertFrom(db: Firestore, now: Date): Promise<ConcertItem | null> {
+  const snapshot = await getDocs(
+    query(
+      collection(db, 'concerts'),
+      where('startsAt', '>=', Timestamp.fromDate(now)),
+      orderBy('startsAt'),
+      limit(1),
+    ),
+  );
+  for (const d of snapshot.docs) {
+    const parsed = concertSchema.safeParse(withDates(d.data()));
+    if (parsed.success) return { ...parsed.data, id: d.id };
+  }
+  return null;
+}
 
 /** Adds (no id) or replaces a concert. Goes through writeWithHistory. Returns its id. */
 export async function saveConcert(id: string | null, concert: Concert): Promise<string> {

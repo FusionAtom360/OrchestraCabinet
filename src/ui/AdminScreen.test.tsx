@@ -7,6 +7,8 @@ const data = vi.hoisted(() => ({
   addUser: vi.fn(),
   changeRole: vi.fn(),
   removeUser: vi.fn(),
+  getPinnedLinks: vi.fn(),
+  savePinnedLinks: vi.fn(),
 }));
 vi.mock('../data', () => data);
 
@@ -16,6 +18,7 @@ const users = [me, { email: 'ed@example.com', role: 'editor' as const }];
 beforeEach(() => {
   Object.values(data).forEach((fn) => fn.mockReset());
   data.listUsers.mockResolvedValue(users);
+  data.getPinnedLinks.mockResolvedValue([]);
 });
 
 describe('Admin screen', () => {

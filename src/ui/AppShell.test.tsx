@@ -24,6 +24,7 @@ vi.mock('../data', () => ({
   isConfigured: true,
   listHistory: vi.fn().mockResolvedValue({ entries: [], next: null }),
   revertEntry: vi.fn(),
+  loadHome: () => new Promise(() => {}),
   HISTORY_PAGE_SIZE: 50,
 }));
 

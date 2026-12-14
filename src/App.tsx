@@ -4,6 +4,7 @@ import {
   CalendarScreen,
   ConcertsScreen,
   HiringScreen,
+  HomeScreen,
   HistoryScreen,
   LibraryScreen,
   NoAccessScreen,
@@ -34,7 +35,9 @@ export function App() {
     case 'ready':
       return (
         <AppShell user={session.user} route={route}>
-          {route.path === '/calendar' ? (
+          {route.path === '/' ? (
+            <HomeScreen />
+          ) : route.path === '/calendar' ? (
             <CalendarScreen />
           ) : route.path === '/history' ? (
             <HistoryScreen />

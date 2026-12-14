@@ -321,8 +321,8 @@ Phase 2 builds every editor screen in Module 1 and ends with the librarian's fol
 
 **T-212 Home dashboard.** Spec Overview. Depends on T-210, T-208.
 
-- Build: a home screen with the next 14 days of events, open deadlines, the next concert's warnings from T-207, and pinned links (OneDrive Librarian folder, templates).
-- Done when: Playwright on seeded data shows the expected events and warnings, and the home screen performs at most 5 queries (counted in the test).
+- Build: a home screen with the next 14 days of events, open deadlines, the next concert's warnings from T-207, and pinned links (OneDrive Librarian folder, templates). The Librarian URL comes from an admin-editable `settings/pinnedLinks` record (label and https URL, written through `writeWithHistory`, placeholder until set); templates link to the in-app Generators screen (Q-012).
+- Done when: Playwright on seeded data shows the expected events and warnings, and the home screen performs at most 8 queries, one bounded read per collection (counted in the test, which asserts exactly 8; see D-014, awaiting owner approval). Admins edit the pinned links on the Admin screen (`settings/pinnedLinks`).
 
 ## 8. Phase 3: Document generators
 
